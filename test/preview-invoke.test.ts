@@ -235,3 +235,53 @@ describe("previewInvoke — bad XDR", () => {
     assert.ok(!result.ok, "expected ok:false on bad XDR");
   });
 });
+
+describe("previewInvoke — simulation response shapes (item 4)", () => {
+  it("accepts results[] array shape", async () => {
+    const xdrStr = txInvokeContract();
+    const response = {
+      results: [{ xdr: "AAAAAQAAAAAAAAAB", auth: [], events: [] }],
+      transactionData: buildFakeTransactionData(1, 0),
+      minResourceFee: "100",
+    };
+    const result = await previewInvoke(xdrStr, {
+      rpcUrl: "http://fake",
+      networkPassphrase: TESTNET,
+      rpcCallOverride: makeRpcFn(response),
+    });
+    assert.ok(result.ok, "results[] shape should work");
+    assert.equal((result as PreviewResult).footprint.readOnly, 1);
+  });
+
+  it("accepts single result object shape and prefers it over results[]", async () => {
+    const xdrStr = txInvokeContract();
+    const response = {
+      result: { xdr: "AAAAAQAAAAAAAAAB", auth: [buildFakeSorobanAuth(false)], events: [] },
+      results: [{ xdr: "AAAAAQAAAAAAAAAB", auth: [], events: [] }],
+      transactionData: buildFakeTransactionData(0, 1),
+      minResourceFee: "999",
+    };
+    const result = await previewInvoke(xdrStr, {
+      rpcUrl: "http://fake",
+      networkPassphrase: TESTNET,
+      rpcCallOverride: makeRpcFn(response),
+    });
+    assert.ok(result.ok);
+    const r = result as PreviewResult;
+    // result.auth has 1 entry (from result object), results[0].auth has 0
+    assert.equal(r.auth.length, 1, "should use result.auth (from single-object form)");
+    assert.equal(r.fees.minResourceFee, "999");
+  });
+
+  it("multi-line simulator error string still finds contract code (item 4)", async () => {
+    const xdrStr = txInvokeContract();
+    const multiLineError = "HostError: Error(Contract, #3)\n\nEvent log (newest first):\n   0: some event";
+    const result = await previewInvoke(xdrStr, {
+      rpcUrl: "http://fake",
+      networkPassphrase: TESTNET,
+      rpcCallOverride: makeRpcFn({ error: multiLineError }),
+    });
+    assert.ok(!result.ok, "expected ok:false");
+    assert.match((result as PreviewError).reason, /Contract error code #3/);
+  });
+});

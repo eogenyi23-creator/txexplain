@@ -136,10 +136,13 @@ function explainTransaction(
 
   const timeBounds = tx.timeBounds
     ? {
-        minTime: new Date(Number(tx.timeBounds.minTime) * 1000).toISOString(),
+        minTime:
+          Number(tx.timeBounds.minTime) === 0
+            ? null
+            : new Date(Number(tx.timeBounds.minTime) * 1000).toISOString(),
         maxTime:
           Number(tx.timeBounds.maxTime) === 0
-            ? "none"
+            ? null
             : new Date(Number(tx.timeBounds.maxTime) * 1000).toISOString(),
       }
     : null;

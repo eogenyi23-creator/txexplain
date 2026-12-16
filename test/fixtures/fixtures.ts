@@ -20,6 +20,16 @@ import {
 
 export const TESTNET = Networks.TESTNET;
 
+/**
+ * Fixed time bounds used in every fixture so that serialised XDR is
+ * deterministic across builds and machines.
+ *
+ * MIN_TIME = 0  (no start limit)
+ * MAX_TIME = 2_000_000_000  (2033-05-18, well past the present)
+ */
+export const FIXTURE_MIN_TIME = 0;
+export const FIXTURE_MAX_TIME = 2_000_000_000;
+
 // Fixed keypairs for reproducibility in golden tests
 export const KP_SRC = Keypair.fromSecret("SAJIO6XYLFAR46VJF2UCQN3NWTHZQFNXYMZCUEOSIW5EEAF4JJ6ZCGHS");
 export const KP_DEST = Keypair.fromSecret("SDYVIMD25Y4U2UOGBSUKX3F3KKFH3JN53QYDXDM2EWABLEFJPFDUVM6T");
@@ -47,7 +57,7 @@ export function txPayment(): string {
       asset: Asset.native(),
       amount: "10",
     }))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -60,7 +70,7 @@ export function txPaymentAsset(): string {
       asset: USDC,
       amount: "100.5",
     }))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -72,7 +82,7 @@ export function txCreateAccount(): string {
       destination: KP_DEST.publicKey(),
       startingBalance: "1",
     }))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -84,7 +94,7 @@ export function txChangeTrustAdd(): string {
       asset: USDC,
       limit: "10000",
     }))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -96,7 +106,7 @@ export function txChangeTrustUnlimited(): string {
       asset: USDC,
       // No limit — SDK defaults to max (triggers UNKNOWN_ASSET_TRUSTLINE)
     }))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -108,7 +118,7 @@ export function txChangeTrustRemove(): string {
       asset: USDC,
       limit: "0",
     }))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -119,7 +129,7 @@ export function txAccountMerge(): string {
     .addOperation(Operation.accountMerge({
       destination: KP_DEST.publicKey(),
     }))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -134,7 +144,7 @@ export function txSetOptionsAddSigner(): string {
       medThreshold: 2,
       highThreshold: 3,
     }))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -145,7 +155,7 @@ export function txSetOptionsHomeDomain(): string {
     .addOperation(Operation.setOptions({
       homeDomain: "example.com",
     }))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -157,7 +167,7 @@ export function txSetOptionsClawback(): string {
     .addOperation(Operation.setOptions({
       setFlags: 8, // AuthClawbackEnabledFlag
     }))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -171,7 +181,7 @@ export function txManageSellOffer(): string {
       amount: "100",
       price: "1.5",
     }))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -185,7 +195,7 @@ export function txManageBuyOffer(): string {
       buyAmount: "50",
       price: "1.5",
     }))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -199,7 +209,7 @@ export function txCreatePassiveSellOffer(): string {
       amount: "50",
       price: "2",
     }))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -215,7 +225,7 @@ export function txPathPaymentStrictReceive(): string {
       destAmount: "100",
       path: [BTC],
     }))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -231,7 +241,7 @@ export function txPathPaymentStrictReceiveNoLimit(): string {
       destAmount: "100",
       path: [],
     }))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -247,7 +257,7 @@ export function txPathPaymentStrictSend(): string {
       destMin: "90",
       path: [],
     }))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -263,7 +273,7 @@ export function txPathPaymentStrictSendNoLimit(): string {
       destMin: "0.0000001", // 1 stroop — triggers PATH_PAYMENT_NO_LIMIT
       path: [],
     }))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -275,7 +285,7 @@ export function txManageDataSet(): string {
       name: "myKey",
       value: Buffer.from("hello world"),
     }))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -287,7 +297,7 @@ export function txManageDataDelete(): string {
       name: "myKey",
       value: null,
     }))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -298,7 +308,7 @@ export function txBumpSequence(): string {
     .addOperation(Operation.bumpSequence({
       bumpTo: "9999999",
     }))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -311,7 +321,7 @@ export function txCreateClaimableBalance(): string {
       amount: "5",
       claimants: [new Claimant(KP_DEST.publicKey())],
     }))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -323,7 +333,7 @@ export function txClaimClaimableBalance(): string {
     .addOperation(Operation.claimClaimableBalance({
       balanceId,
     }))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -334,7 +344,7 @@ export function txBeginSponsoring(): string {
     .addOperation(Operation.beginSponsoringFutureReserves({
       sponsoredId: KP_DEST.publicKey(),
     }))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -343,7 +353,7 @@ export function txEndSponsoring(): string {
   const src = makeAccount(KP_SRC);
   return new TransactionBuilder(src, { fee: "100", networkPassphrase: TESTNET })
     .addOperation(Operation.endSponsoringFutureReserves({}))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -356,7 +366,7 @@ export function txClawback(): string {
       from: KP_DEST.publicKey(),
       amount: "50",
     }))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -373,7 +383,7 @@ export function txSetTrustLineFlags(): string {
         clawbackEnabled: false,
       },
     }))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -390,7 +400,7 @@ export function txLiquidityPoolDeposit(): string {
       minPrice: "0.1",
       maxPrice: "10",
     }))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -404,7 +414,7 @@ export function txLiquidityPoolWithdraw(): string {
       minAmountA: "5",
       minAmountB: "5",
     }))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -419,7 +429,7 @@ export function txInvokeContract(): string {
   );
   return new TransactionBuilder(src, { fee: "100", networkPassphrase: TESTNET })
     .addOperation(fn)
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -432,7 +442,7 @@ export function txFeeBump(): string {
       asset: Asset.native(),
       amount: "1",
     }))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build();
   inner.sign(KP_SRC);
   const fb = TransactionBuilder.buildFeeBumpTransaction(
@@ -453,7 +463,7 @@ export function txLargeFee(): string {
       asset: Asset.native(),
       amount: "1",
     }))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -466,7 +476,7 @@ export function txNotLargeFee(): string {
       asset: Asset.native(),
       amount: "1",
     }))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -480,7 +490,7 @@ export function txSourceOverride(): string {
       asset: Asset.native(),
       amount: "1",
     }))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -494,7 +504,7 @@ export function txManyOps(): string {
       value: Buffer.from(`value${i}`),
     }));
   }
-  return builder.setTimeout(300).build().toXDR();
+  return builder.setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME).build().toXDR();
 }
 
 export function txUnicodeMemo(): string {
@@ -509,7 +519,7 @@ export function txUnicodeMemo(): string {
       asset: Asset.native(),
       amount: "1",
     }))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -518,7 +528,17 @@ export function txInflation(): string {
   const src = makeAccount(KP_SRC);
   return new TransactionBuilder(src, { fee: "100", networkPassphrase: TESTNET })
     .addOperation(Operation.inflation({}))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
+    .build()
+    .toXDR();
+}
+
+/** Fixture with no expiry (maxTime = 0, minTime = 100). */
+export function txNoExpiry(): string {
+  const src = makeAccount(KP_SRC);
+  return new TransactionBuilder(src, { fee: "100", networkPassphrase: TESTNET })
+    .addOperation(Operation.inflation({}))
+    .setTimebounds(100, 0)
     .build()
     .toXDR();
 }
@@ -529,7 +549,7 @@ export function txRevokeSponsorship(): string {
     .addOperation(Operation.revokeAccountSponsorship({
       account: KP_DEST.publicKey(),
     }))
-    .setTimeout(300)
+    .setTimebounds(FIXTURE_MIN_TIME, FIXTURE_MAX_TIME)
     .build()
     .toXDR();
 }
@@ -546,6 +566,21 @@ export function resultXdr(txCodeName: string): string {
 }
 
 export function resultXdrFailed(opTypeName: string, opCodeName: string): string {
+  const opResult = buildOperationResult(opTypeName, opCodeName);
+
+  const result = new xdr.TransactionResult({
+    feeCharged: xdr.Int64.fromString("100"),
+    result: xdr.TransactionResultResult.txFailed([opResult]),
+    ext: xdr.TransactionResultExt.fromXDR(Buffer.from([0, 0, 0, 0])),
+  });
+  return result.toXDR("base64");
+}
+
+/**
+ * Builds a single OperationResult for the given operation type and result code.
+ * Shared by the plain txFailed builder and the fee-bump inner-result builders.
+ */
+function buildOperationResult(opTypeName: string, opCodeName: string): ReturnType<typeof xdr.OperationResult.opInner> {
   const tr = xdr.OperationResultTr;
   // Cast result types through unknown to avoid strict null issues with the
   // dynamic index access pattern.
@@ -590,13 +625,7 @@ export function resultXdrFailed(opTypeName: string, opCodeName: string): string 
   if (!opResult) {
     throw new Error(`No result builder for op type: ${opTypeName}`);
   }
-
-  const result = new xdr.TransactionResult({
-    feeCharged: xdr.Int64.fromString("100"),
-    result: xdr.TransactionResultResult.txFailed([opResult]),
-    ext: xdr.TransactionResultExt.fromXDR(Buffer.from([0, 0, 0, 0])),
-  });
-  return result.toXDR("base64");
+  return opResult;
 }
 
 function buildManageOfferResult(type: string, code: string): xdr.ManageSellOfferResult {
@@ -650,3 +679,101 @@ function buildAccountMergeResult(code: string): xdr.AccountMergeResult {
   }
   return ((xdr.AccountMergeResult as unknown as Record<string, () => xdr.AccountMergeResult>)[code]?.() as xdr.AccountMergeResult);
 }
+
+// ----- DiagnosticEvent XDR builders (for contract-error tests) -----
+
+/**
+ * Builds a base64-encoded DiagnosticEvent containing a single ScError in the
+ * event topic. `codeArg` is a plain uint32 for sceContract; pass any ScErrorCode
+ * value for all other types.
+ */
+export function diagnosticEventWithScError(
+  scErrorType: "sceContract" | "sceWasmVm" | "sceAuth" | "sceBudget" | "sceStorage" | "sceValue",
+  codeArg: number | ReturnType<typeof xdr.ScErrorCode.scecArithDomain>
+): string {
+  let err: ReturnType<typeof xdr.ScError.sceWasmVm>;
+  if (scErrorType === "sceContract") {
+    err = xdr.ScError.sceContract(codeArg as number);
+  } else {
+    type ScErrorBuilderFn = (c: ReturnType<typeof xdr.ScErrorCode.scecArithDomain>) => ReturnType<typeof xdr.ScError.sceWasmVm>;
+    err = (xdr.ScError as unknown as Record<string, ScErrorBuilderFn>)[scErrorType]!(
+      codeArg as ReturnType<typeof xdr.ScErrorCode.scecArithDomain>
+    );
+  }
+
+  const val = xdr.ScVal.scvError(err);
+  const v0data = new xdr.ContractEventV0({ topics: [val], data: xdr.ScVal.scvVoid() });
+  const body = new (xdr.ContractEventBody as unknown as new (sw: number, v: unknown) => typeof xdr.ContractEventBody.prototype)(0, v0data);
+  const ep = new (xdr.ExtensionPoint as unknown as new (sw: number, v: unknown) => typeof xdr.ExtensionPoint.prototype)(0, undefined);
+
+  const event = new xdr.ContractEvent({
+    ext: ep as unknown as xdr.ExtensionPoint,
+    contractId: null,
+    type: xdr.ContractEventType.contract(),
+    body: body as unknown as xdr.ContractEventBody,
+  });
+
+  const diagEvent = new xdr.DiagnosticEvent({
+    inSuccessfulContractCall: false,
+    event,
+  });
+  return diagEvent.toXDR("base64");
+}
+
+// ----- Fee-bump result XDR builders -----
+
+export function resultXdrFeeBumpInnerSuccess(): string {
+  const innerResult = new xdr.InnerTransactionResult({
+    feeCharged: xdr.Int64.fromString("100"),
+    result: xdr.InnerTransactionResultResult.txSuccess([]),
+    ext: xdr.InnerTransactionResultExt.fromXDR(Buffer.from([0, 0, 0, 0])),
+  });
+  const innerPair = new xdr.InnerTransactionResultPair({
+    transactionHash: Buffer.alloc(32),
+    result: innerResult,
+  });
+  const result = new xdr.TransactionResult({
+    feeCharged: xdr.Int64.fromString("200"),
+    result: xdr.TransactionResultResult.txFeeBumpInnerSuccess(innerPair),
+    ext: xdr.TransactionResultExt.fromXDR(Buffer.from([0, 0, 0, 0])),
+  });
+  return result.toXDR("base64");
+}
+
+export function resultXdrFeeBumpInnerFailed(innerCode: string): string {
+  return resultXdrFeeBumpInner(
+    (xdr.InnerTransactionResultResult as unknown as Record<string, () => unknown>)[innerCode]?.() as ReturnType<typeof xdr.InnerTransactionResultResult.txBadSeq>
+  );
+}
+
+/**
+ * Fee-bump wrapper whose inner transaction failed with an operation-level
+ * failure (txFailed with operation results inside).
+ */
+export function resultXdrFeeBumpInnerFailedOps(opTypeName: string, opCodeName: string): string {
+  const innerOps = buildOperationResult(opTypeName, opCodeName);
+  return resultXdrFeeBumpInner(
+    xdr.InnerTransactionResultResult.txFailed([innerOps])
+  );
+}
+
+function resultXdrFeeBumpInner(
+  innerResultValue: ReturnType<typeof xdr.InnerTransactionResultResult.txBadSeq>
+): string {
+  const innerResult = new xdr.InnerTransactionResult({
+    feeCharged: xdr.Int64.fromString("100"),
+    result: innerResultValue,
+    ext: xdr.InnerTransactionResultExt.fromXDR(Buffer.from([0, 0, 0, 0])),
+  });
+  const innerPair = new xdr.InnerTransactionResultPair({
+    transactionHash: Buffer.alloc(32),
+    result: innerResult,
+  });
+  const result = new xdr.TransactionResult({
+    feeCharged: xdr.Int64.fromString("200"),
+    result: xdr.TransactionResultResult.txFeeBumpInnerFailed(innerPair),
+    ext: xdr.TransactionResultExt.fromXDR(Buffer.from([0, 0, 0, 0])),
+  });
+  return result.toXDR("base64");
+}
+

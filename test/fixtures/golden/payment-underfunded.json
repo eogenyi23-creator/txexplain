@@ -1,4 +1,5 @@
 {
+  "state": "explained",
   "transactionCode": {
     "code": "txFailed",
     "sentence": "One or more operations failed.",

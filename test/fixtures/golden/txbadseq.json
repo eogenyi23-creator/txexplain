@@ -1,4 +1,5 @@
 {
+  "state": "explained",
   "transactionCode": {
     "code": "txBadSeq",
     "sentence": "The transaction sequence number does not match the account's current sequence.",

@@ -25,6 +25,7 @@ import type {
   PreviewResult,
   PreviewError,
   FailureResult,
+  NotFinalResult,
 } from "./types.js";
 
 const isTTY = process.stdout.isTTY;
@@ -40,9 +41,9 @@ function cyan(t: string) { return coloured(t, 36); }
 function dim(t: string) { return coloured(t, 2); }
 
 function severityLabel(s: string): string {
-  if (s === "danger") return red(`[${s.toUpperCase()}]`);
+  if (s === "danger") return red(`[DANGER]`);
   if (s === "warn") return yellow(`[WARN]`);
-  return dim(`[info]`);
+  return dim(`[INFO]`);
 }
 
 function readXdr(arg: string): string {
@@ -121,8 +122,8 @@ function printEnvelope(result: ExplainResult | FeeBumpExplainResult): void {
   console.log(`  Fee        : ${r.fee}`);
   console.log(`  Memo       : ${r.memo}`);
   if (r.timeBounds) {
-    console.log(`  Valid from : ${r.timeBounds.minTime}`);
-    console.log(`  Valid to   : ${r.timeBounds.maxTime}`);
+    console.log(`  Valid from : ${r.timeBounds.minTime ?? "no start limit"}`);
+    console.log(`  Valid to   : ${r.timeBounds.maxTime ?? "no expiry"}`);
   }
 
   console.log(bold(`\nOperations (${r.operations.length}):`));
@@ -209,7 +210,7 @@ function printFailure(result: FailureResult): void {
   if (contractErrors.length > 0) {
     console.log(bold("\nContract errors:"));
     for (const e of contractErrors) {
-      console.log(`  ${yellow(e)}`);
+      console.log(`  ${yellow(`[${e.category}]`)} ${e.sentence}`);
     }
   }
 }
@@ -313,15 +314,11 @@ async function main(): Promise<void> {
       process.exit(2);
     }
 
-    let result: FailureResult;
+    let result: FailureResult | NotFinalResult;
     try {
       result = await explainFailure({ hash }, { rpcUrl: rpc });
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      if (msg.includes("not final") || msg.includes("not found")) {
-        console.log(msg);
-        process.exit(0);
-      }
       if (msg.toLowerCase().includes("network") || msg.toLowerCase().includes("fetch")) {
         console.error(`Network error: ${msg}`);
         process.exit(3);
@@ -330,10 +327,19 @@ async function main(): Promise<void> {
       process.exit(2);
     }
 
+    if (result.state === "not_final") {
+      if (json) {
+        console.log(JSON.stringify(result, null, 2));
+      } else {
+        console.log(result.message);
+      }
+      process.exit(4);
+    }
+
     if (json) {
       console.log(JSON.stringify(result, null, 2));
     } else {
-      printFailure(result);
+      printFailure(result as FailureResult);
     }
     process.exit(0);
   }
@@ -388,6 +394,7 @@ Exit codes:
   0  Success
   2  Bad input or parse error
   3  Network error
+  4  Transaction not yet final (PENDING or NOT_FOUND)
 `.trim());
 }
 
