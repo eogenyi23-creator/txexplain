@@ -1,0 +1,16 @@
+{
+  "transactionCode": {
+    "code": "txFailed",
+    "sentence": "One or more operations failed.",
+    "hint": "Check each operation result below for the specific cause."
+  },
+  "operationResults": [
+    {
+      "code": "paymentUnderfunded",
+      "sentence": "The source account does not have enough of the asset to send.",
+      "hint": "Top up the balance or reduce the payment amount."
+    }
+  ],
+  "contractErrors": [],
+  "raw": "AAAAAAAAAGT/////AAAAAQAAAAAAAAAB/////gAAAAA="
+}

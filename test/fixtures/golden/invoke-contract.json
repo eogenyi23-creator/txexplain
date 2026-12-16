@@ -1,0 +1,30 @@
+{
+  "network": "Test SDF Network ; September 2015",
+  "source": "GDUC…VOI5",
+  "fee": "100 stroops",
+  "memo": "none",
+  "timeBounds": {
+    "minTime": "1970-01-01T00:00:00.000Z",
+    "maxTime": "2026-12-16T00:05:57.000Z"
+  },
+  "operations": [
+    {
+      "kind": "invokeHostFunction",
+      "sentence": "Call function \"transfer\" on contract CCV2…XMCW.",
+      "details": {
+        "contractAddress": "CCV2XK5LVOV2XK5LVOV2XK5LVOV2XK5LVOV2XK5LVOV2XK5LVOV2XMCW",
+        "functionName": "transfer",
+        "argCount": 2,
+        "hostFunctionType": "hostFunctionTypeInvokeContract"
+      },
+      "flags": [
+        {
+          "code": "CONTRACT_CALL",
+          "severity": "info",
+          "message": "This operation invokes a smart contract. Verify the contract address and function before signing."
+        }
+      ]
+    }
+  ],
+  "flags": []
+}

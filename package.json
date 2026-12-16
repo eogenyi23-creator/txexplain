@@ -1,0 +1,40 @@
+{
+  "name": "txexplain",
+  "version": "0.1.0",
+  "description": "Explains Stellar transactions in plain English",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/src/index.js",
+      "types": "./dist/src/index.d.ts"
+    }
+  },
+  "bin": {
+    "txexplain": "./dist/src/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit",
+    "test": "node --test dist/test/explain-envelope.test.js dist/test/explain-failure.test.js dist/test/preview-invoke.test.js dist/test/golden.test.js",
+    "demo": "node dist/src/demo.js",
+    "docs:errors": "node dist/scripts/gen-error-docs.js",
+    "update-golden": "node dist/scripts/update-golden.js"
+  },
+  "keywords": [
+    "stellar",
+    "transaction",
+    "explainer",
+    "xdr"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@stellar/stellar-sdk": "13.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^5.9.3"
+  }
+}

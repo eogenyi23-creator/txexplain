@@ -1,0 +1,32 @@
+{
+  "network": "Test SDF Network ; September 2015",
+  "source": "GDUC…VOI5",
+  "fee": "100 stroops",
+  "memo": "none",
+  "timeBounds": {
+    "minTime": "1970-01-01T00:00:00.000Z",
+    "maxTime": "2026-12-16T00:05:57.000Z"
+  },
+  "operations": [
+    {
+      "kind": "pathPaymentStrictReceive",
+      "sentence": "Send up to 9999999 XLM along a path so that GDV4…Q5AU receives exactly 100 USDC:GDEL…WPGW.",
+      "details": {
+        "destination": "GDV4V3HTZEUJ6X4HR4LTW7PBM4I5Y5PQGXWBE6DMKRAENCYPXKHGQ5AU",
+        "sendAsset": "XLM",
+        "sendMax": "9999999",
+        "destAsset": "USDC:GDEL…WPGW",
+        "destAmount": "100",
+        "path": []
+      },
+      "flags": [
+        {
+          "code": "PATH_PAYMENT_NO_LIMIT",
+          "severity": "warn",
+          "message": "Path payment send-max or dest-min is set to an extreme value, offering no meaningful slippage protection."
+        }
+      ]
+    }
+  ],
+  "flags": []
+}

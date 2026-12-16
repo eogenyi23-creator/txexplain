@@ -1,0 +1,28 @@
+{
+  "network": "Test SDF Network ; September 2015",
+  "source": "GDUC…VOI5",
+  "fee": "100 stroops",
+  "memo": "none",
+  "timeBounds": {
+    "minTime": "1970-01-01T00:00:00.000Z",
+    "maxTime": "2026-12-16T00:05:57.000Z"
+  },
+  "operations": [
+    {
+      "kind": "changeTrust",
+      "sentence": "Add or update trustline for USDC:GDEL…WPGW with a limit of 922337203685.4775391.",
+      "details": {
+        "asset": "USDC:GDEL…WPGW",
+        "limit": "922337203685.4775391"
+      },
+      "flags": [
+        {
+          "code": "UNKNOWN_ASSET_TRUSTLINE",
+          "severity": "warn",
+          "message": "Trustline limit is set to the maximum (unlimited). Verify this asset and issuer before trusting."
+        }
+      ]
+    }
+  ],
+  "flags": []
+}
