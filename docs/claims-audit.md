@@ -5,9 +5,8 @@ the file that makes the claim and the test or command that proves it, as of
 this commit. Test counts come from the current `npm test` run. Rows that are
 not proven by a command or test say "not yet verified".
 
-Current suite size as of this commit: 163 tests passing
-(`npm test`, output quoted in the PR body), across five test files plus golden
-cases.
+Current suite size as of this commit: **232 tests passing**
+(`npm test`, output quoted in the PR body), across six test files plus golden cases.
 
 | # | Claim | Where | Evidence (as of this commit) |
 |---|-------|-------|------------------------------|
@@ -41,7 +40,7 @@ cases.
 | 28 | An undecodable diagnostic event does not crash | README.md | `test/explain-failure.test.ts` undecodable-event case |
 | 29 | Contract error numbers are reported as contract-defined without guessing | README.md, docs/cli.md | `test/explain-failure.test.ts` asserts the sentence names the contract-defined code and does not guess |
 | 30 | `PENDING`/`NOT_FOUND` are returned as non-final results, not throws | README.md | `test/explain-failure.test.ts` not_final describe block |
-| 31 | Simulation auth, return value, and events are read from both `results[]` and single `result` shapes, preferring `result` | README.md, docs/testing.md | `test/preview-invoke.test.ts` response-shape describe block |
+| 31 | Simulation auth, return value, and events are read from both `results[]` and single `result` shapes, preferring `result` | README.md, docs/testing.md | `test/preview-invoke.test.ts` response-shape describe block; `test/evidence.test.ts` live-fixture tests confirm real server uses `results[]` |
 | 32 | Multi-line simulator error strings still yield the contract error code | README.md | `test/preview-invoke.test.ts` multi-line error case and `parseContractError` multi-line test |
 | 33 | Fee-bump wrapper results explain the inner transaction, marked as inner | README.md | `test/explain-failure.test.ts` fee-bump describe block, inner-sentence assertions |
 | 34 | Inner operation failures inside fee-bump wrappers are decoded and explained | README.md | `test/explain-failure.test.ts` inner operation-results case (`paymentUnderfunded` inside `txFeeBumpInnerFailed`) |
@@ -51,12 +50,17 @@ cases.
 | 38 | Golden test, update script, and `--check` compare the same serialised output | docs/testing.md | Both import `GOLDEN_CASES`/`serialise` from `test/fixtures/golden-cases.ts`; `node dist/scripts/update-golden.js --check` exits 0 twice and again after a delay |
 | 39 | `docs/error-codes.md` is generated from the runtime's code tables | docs/error-codes.md | `node dist/scripts/gen-error-docs.js --check` exits 0; generator imports `TX_CODES`/`OP_CODES` from `src/error-codes.ts` |
 | 40 | Golden files match computed output exactly (no stripping) | docs/testing.md | `test/golden.test.ts` compares `serialise(compute())` to file bytes; `--check` exits 0 |
-| 41 | All tests run offline | docs/testing.md | Test files inject fake RPC or a loopback server (`test/cli.test.ts` binds 127.0.0.1 only); suite passes with no external endpoint |
-| 42 | No live testnet evidence exists yet | README.md | Negative claim: no real hash or live RPC URL appears in tests; will be observed in a later part — not yet verified beyond code inspection |
+| 41 | All tests run offline | docs/testing.md | Test files inject fake RPC or a loopback server (`test/cli.test.ts` binds 127.0.0.1 only); `test/evidence.test.ts` reads stored XDR and replays offline; suite passes with no external endpoint |
+| 42 | Live testnet evidence exists: real transactions run, hashes recorded | README.md, docs/testnet-run.md | `evidence/run.json` contains 19 records; `test/evidence.test.ts` verifies stored hashes via SDK and replays explanations; full hash list in `docs/testnet-run.md` |
 | 43 | No web page exists | README.md | `git ls-files \| grep -i '\.html$'` returns nothing |
 | 44 | The contract-call demo uses a synthetic in-process invocation | README.md | `test/fixtures/fixtures.ts` `txInvokeContract` builds the invocation with the SDK locally |
 | 45 | `npm audit` reports 2 high-severity findings in a TOML parser the pinned Stellar SDK depends on, and this project never parses TOML | README.md, SECURITY.md | `npm audit` output quoted in the PR body (as of this commit); no TOML parsing in `src/`, `test/`, or `scripts/` |
 | 46 | CI runs on pushes to all branches and on pull requests | docs/testing.md | `.github/workflows/ci.yml` `on: push` (no branch filter) and `pull_request` |
 | 47 | CI fails if `git status --porcelain` is non-empty after build and checks | docs/testing.md | `.github/workflows/ci.yml` final step exits 1 on any porcelain output; CI run itself: not yet verified on a push |
 | 48 | CLI reads XDR from stdin when passed `-` | README.md, docs/cli.md | `src/cli.ts` `readXdr` handles `-`; automated stdin test: not yet verified |
-| 49 | Test counts quoted anywhere are the real current counts | README.md, docs/testing.md, CHANGELOG.md | This commit's `npm test`: 163 tests passing, quoted above and in the CHANGELOG entry; the earlier CHANGELOG entry preserves the 122-test count recorded at its own date and is left unchanged |
+| 49 | Test counts quoted anywhere are the real current counts | README.md, docs/testing.md, CHANGELOG.md | This commit's `npm test`: 232 tests passing, quoted above and in the CHANGELOG entry; earlier entries preserve counts recorded at their own date |
+| 50 | The live server uses the `results[]` array shape (not `result` object) for successful simulations | docs/testnet-run.md, docs/testing.md | `evidence/simulations/5.json` and `11.json` have `results` arrays, no `result` key; asserted by `test/evidence.test.ts` fixture tests |
+| 51 | Stored transaction hashes in evidence equal the SDK-computed hash of the signed envelope | docs/testnet-run.md | `test/evidence.test.ts` "stored hashes match signed XDR" suite — all 13 records with signed envelopes pass |
+| 52 | No secret key appears in any evidence or simulation file | docs/testnet-run.md | `test/evidence.test.ts` secret-key scan suite — pattern `/S[A-Z2-7]{55}/` not found in any file |
+| 53 | `explainEnvelope` output is stable under replay (same XDR → same output) | docs/testnet-run.md | `test/evidence.test.ts` envelope-replay suite — all 14 records with unsigned envelopes pass |
+| 54 | `decodeResultXdr` output is stable under replay | docs/testnet-run.md | `test/evidence.test.ts` result-replay suite — all records with result XDR pass |

@@ -150,11 +150,37 @@ never parses TOML anywhere in its own code or tests.
 
 ---
 
-## What is not done yet
+## Testnet evidence
 
-- **Live testnet evidence.** No real transaction hashes or contract calls have been run against testnet. All RPC-shaped tests use injected fake responses; real responses will be observed in a later part.
-- **Web page.** There is no browser UI. It does not exist yet.
-- **Custom contract fixture.** The contract-call demo uses a synthetic invocation built in-process, not a deployed testnet contract.
+The tool has been run against the real Stellar testnet. All 11 scenarios (successes and failures) are recorded in `evidence/run.json` with full before/after explanations and raw network responses.
+
+| Scenario | Hash | Ledger | Outcome |
+|----------|------|--------|---------|
+| XLM payment A→B | [caa3cb64…](https://stellar.expert/explorer/testnet/tx/caa3cb640713d0abe0023eb34ff0c4982a21487d09e45a9174f80ffdbf681828) | 6281186 | SUCCESS |
+| Trustline creation | [0993b3cc…](https://stellar.expert/explorer/testnet/tx/0993b3cca7078e6be336682fd6fc4201e1fb6f073bf197f4fd096130b1ada944) | 6281187 | SUCCESS |
+| Custom asset payment | [77ea11f4…](https://stellar.expert/explorer/testnet/tx/77ea11f43bdf2d0f849c425a088c96c39f753804d326f50dc001ff993ffc0655) | 6281188 | SUCCESS |
+| setOptions / account merge | [83d9be05…](https://stellar.expert/explorer/testnet/tx/83d9be050ff40b518854be8847a587be07179ccd99ff67592f64ff5ab5569555) | 6281192 | SUCCESS |
+| SAC transfer (with preview) | [d396bd32…](https://stellar.expert/explorer/testnet/tx/d396bd32a3480a2bf81886cd062b47ac878d0668252806323928bd99e1011017) | 6281193 | SUCCESS |
+| Bad sequence (rejected) | [18aa5779…](https://stellar.expert/explorer/testnet/tx/18aa577941594a41f69caa7d1687a7df72337e54c955c9c2df2856f406cdba45) | — | txBadSeq |
+| Overpayment | [2cabe320…](https://stellar.expert/explorer/testnet/tx/2cabe320d453a114e67cd8bbee60c7d9ec1bf7c9cb1472dbbdf113851800126d) | 6281194 | paymentUnderfunded |
+| No-trustline payment | [974d53ee…](https://stellar.expert/explorer/testnet/tx/974d53ee7b7ae26ca1a4b37ce05cb2cf577a2e92c2aacbdfa56118fe7b8a4ff1) | 6281195 | paymentNoTrust |
+| Expired maxTime (rejected) | [986c868e…](https://stellar.expert/explorer/testnet/tx/986c868ed05d1673490b0c734d4eb51cedff897a35f11d24e3d3d8889eb336c6) | — | txTooLate |
+| SAC simulation failure | no hash | — | simulation error |
+| SAC on-ledger failure | [8a34130a…](https://stellar.expert/explorer/testnet/tx/8a34130a17552df382b56700862efb82ac01cc64895eb098b0f7c53451c5f411) | 6281199 | invokeHostFunctionTrapped |
+
+**Replay offline** (no network needed):
+
+```
+npm test
+```
+
+**Re-check hashes live** (network required):
+
+```
+npm run verify-evidence
+```
+
+RPC servers keep only recent transaction history, and the Stellar testnet is occasionally reset. A "not found" result from `verify-evidence` does not mean the evidence is fake — the stored XDR still replays offline via `npm test`. See [docs/testnet-run.md](docs/testnet-run.md) for a full account of the run, including what surprised us and what had to change.
 
 ---
 
@@ -165,6 +191,8 @@ never parses TOML anywhere in its own code or tests.
 - [Risk flags](docs/risk-flags.md) — all flag codes, severities, and trigger rules
 - [Error codes](docs/error-codes.md) — generated table of all covered error codes
 - [Testing](docs/testing.md) — how tests are structured and how to run mutation checks
+- [Testnet run](docs/testnet-run.md) — real transactions, hashes, before/after explanations
+- [Live notes](docs/live-notes.md) — what surprised us on the real network
 - [Claims audit](docs/claims-audit.md) — every factual claim and its evidence
 
 ---

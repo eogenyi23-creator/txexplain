@@ -1,5 +1,45 @@
 # Changelog
 
+## 2026-12-16 — real testnet evidence
+
+### Added
+
+- Live testnet run (`npm run live`): all 11 scenarios (successes and failures)
+  sent to the real Stellar testnet and recorded in `evidence/run.json` with
+  full before/after explanations, raw RPC responses, and `matches_reality: "yes"`
+  for every record.
+- `evidence/simulations/` holds the trimmed raw `simulateTransaction` responses
+  for the three contract-call scenarios.
+- `test/evidence.test.ts`: offline replay suite — required-field checks,
+  secret-key scan, SDK-computed hash verification, `explainEnvelope` replay,
+  `decodeResultXdr` replay, and `previewInvoke` against three real testnet
+  fixtures. 69 new tests (232 total).
+- Three real testnet simulation fixtures in `test/fixtures/`:
+  `real-testnet-success-with-auth.json`, `real-testnet-error.json`,
+  `real-testnet-success-no-auth.json`.
+- `npm run verify-evidence`: re-checks stored hashes against live RPC and
+  Horizon; reports `ok`, `partially available`, or `not found` per record.
+- `docs/testnet-run.md`: full table of hashes, explorer links, exact commands,
+  and an honest "what did not match" section.
+- `docs/live-notes.md`: network observations — RPC field names, minimum balance
+  behaviour, auth entry placement, simulation response shapes, fees and timing.
+
+### Fixed (discovered by running against real network)
+
+- `scripts/live/rpc-live.ts` `getSequence`: `getLedgerEntries` returns the
+  account XDR under the field name `xdr`, not `data`; both are now accepted.
+- `scripts/live/rpc-live.ts` `getSequence`: `AccountEntry.seqNum()` not
+  `.seq()`.
+- `scripts/live/run-live.ts` contract-call auth: `Contract.call()` returns a
+  raw XDR `ChildStruct`; auth must be placed at
+  `op._attributes.body.value()._attributes.auth`, not at the top level of
+  the returned struct.
+- Drain loop for scenario 11: draining to the Stellar minimum balance (~1 XLM)
+  produced `txInsufficientBalance` pre-flight rejections instead of on-ledger
+  contract failures; target now ~1.5 XLM so the preflight passes but the SAC
+  rejects the transfer on-ledger.
+
+
 ## 2026-12-16 — review-gap fixes
 
 ### Fixed

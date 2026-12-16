@@ -75,9 +75,10 @@ export async function previewInvoke(
   // Call simulateTransaction
   let simRaw: unknown;
   try {
-    simRaw = await rpcFn(options.rpcUrl, "simulateTransaction", [
-      { transaction: xdrBase64, resourceConfig: { instructionLeeway: 3000000 } },
-    ]);
+    simRaw = await rpcFn(options.rpcUrl, "simulateTransaction", {
+      transaction: xdrBase64,
+      resourceConfig: { instructionLeeway: 3000000 },
+    });
   } catch (err) {
     return {
       ok: false,
