@@ -4,8 +4,8 @@
   "fee": "1000001 stroops",
   "memo": "none",
   "timeBounds": {
-    "minTime": "1970-01-01T00:00:00.000Z",
-    "maxTime": "2026-12-16T00:05:57.000Z"
+    "minTime": null,
+    "maxTime": "2033-05-18T03:33:20.000Z"
   },
   "operations": [
     {

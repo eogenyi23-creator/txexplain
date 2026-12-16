@@ -2,8 +2,6 @@ name: CI
 
 on:
   push:
-    branches-ignore:
-      - main
   pull_request:
 
 jobs:
@@ -38,3 +36,14 @@ jobs:
 
       - name: Check golden files are up to date
         run: node dist/scripts/update-golden.js --check
+
+      - name: Check recorded CLI examples are up to date
+        run: node dist/scripts/run-examples.js --check
+
+      - name: Fail if any generated or tracked file changed during CI
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "Working tree is not clean after build and checks:"
+            git status --porcelain
+            exit 1
+          fi

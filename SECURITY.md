@@ -11,3 +11,9 @@ If you find a security issue — for example, a way to make the library crash or
 ## Secret handling
 
 Never put private keys, mnemonics, or API secrets in source code or commit them. The `.gitignore` excludes `.env`. An `.env.example` file shows the variables the CLI reads.
+
+## Known dependency audit findings
+
+`npm audit` currently reports 2 high-severity findings in a TOML parser package
+pulled in by the pinned Stellar SDK dependency chain. This project never parses
+TOML in its own code or tests.

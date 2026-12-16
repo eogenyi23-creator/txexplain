@@ -2,28 +2,15 @@
  * Regenerates the golden JSON files in test/fixtures/golden/.
  * Run with: npm run update-golden
  * Tests fail if the committed files differ from the generated ones.
+ *
+ * The case list and serialiser come from test/fixtures/golden-cases.ts so
+ * this script and the test suite always compare the same data.
  */
 
 import { writeFileSync, mkdirSync, existsSync, readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Networks } from "@stellar/stellar-sdk";
-import { explainEnvelope } from "../src/explain-envelope.js";
-import { decodeResultXdr } from "../src/explain-failure.js";
-import {
-  txPayment,
-  txPaymentAsset,
-  txAccountMerge,
-  txSetOptionsAddSigner,
-  txChangeTrustUnlimited,
-  txPathPaymentStrictReceiveNoLimit,
-  txInvokeContract,
-  txFeeBump,
-  txLargeFee,
-  txManyOps,
-  resultXdr,
-  resultXdrFailed,
-} from "../test/fixtures/fixtures.js";
+import { GOLDEN_CASES, serialise } from "../test/fixtures/golden-cases.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -35,28 +22,12 @@ if (!existsSync(goldenDir)) {
   mkdirSync(goldenDir, { recursive: true });
 }
 
-const opts = { networkPassphrase: Networks.TESTNET };
-
-const cases: Array<{ name: string; data: unknown }> = [
-  { name: "payment-xlm", data: explainEnvelope(txPayment(), opts) },
-  { name: "payment-asset", data: explainEnvelope(txPaymentAsset(), opts) },
-  { name: "account-merge", data: explainEnvelope(txAccountMerge(), opts) },
-  { name: "set-options-signer", data: explainEnvelope(txSetOptionsAddSigner(), opts) },
-  { name: "change-trust-unlimited", data: explainEnvelope(txChangeTrustUnlimited(), opts) },
-  { name: "path-payment-no-limit", data: explainEnvelope(txPathPaymentStrictReceiveNoLimit(), opts) },
-  { name: "invoke-contract", data: explainEnvelope(txInvokeContract(), opts) },
-  { name: "fee-bump", data: explainEnvelope(txFeeBump(), opts) },
-  { name: "large-fee", data: explainEnvelope(txLargeFee(), opts) },
-  { name: "many-ops", data: (() => { const r = explainEnvelope(txManyOps(), opts); return { opCount: (r as { operations: unknown[] }).operations.length }; })() },
-  { name: "txbadseq", data: decodeResultXdr(resultXdr("txBadSeq")) },
-  { name: "payment-underfunded", data: decodeResultXdr(resultXdrFailed("payment", "paymentUnderfunded")) },
-];
-
 const checkMode = process.argv.includes("--check");
 let drift = false;
 
-for (const { name, data } of cases) {
-  const json = JSON.stringify(data, null, 2) + "\n";
+for (const { name, compute } of GOLDEN_CASES) {
+  const data = compute();
+  const json = serialise(data);
   const path = resolve(goldenDir, `${name}.json`);
   if (checkMode) {
     if (!existsSync(path)) {

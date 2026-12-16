@@ -1,18 +1,62 @@
 # Claims audit
 
-Each row is a factual claim made in the README or docs, with the file and evidence.
+One row per factual statement made in the README and `docs/`. Every row names
+the file that makes the claim and the test or command that proves it, as of
+this commit. Test counts come from the current `npm test` run. Rows that are
+not proven by a command or test say "not yet verified".
 
-| # | Claim | File | Evidence |
-|---|-------|------|----------|
-| 1 | `explainEnvelope` covers all listed operation types | README.md | `test/explain-envelope.test.ts` — one test per op kind, all pass |
-| 2 | Every risk flag has a trigger test and a non-trigger test | docs/risk-flags.md | `test/explain-envelope.test.ts` describe block "risk flags" — 20 tests |
-| 3 | Unknown operation types produce `kind: "unsupported"` and never crash | README.md | `src/explain-envelope.ts` default case in switch; robustness tests in `test/explain-envelope.test.ts` |
-| 4 | 110 offline tests in Part 1 | README.md | `npm test` output: 122 tests pass (110 original + 12 golden) |
-| 5 | Unknown error codes return "no explanation known" | README.md | `test/explain-failure.test.ts` — "returns 'no explanation known' for unknown code" |
-| 6 | `previewInvoke` uses raw JSON-RPC fetch, not the SDK RPC client | README.md | `src/rpc.ts` — uses `fetch` directly; `src/preview-invoke.ts` calls `rpcFn` |
-| 7 | `explainFailure` with a hash never calls the SDK's `server.getTransaction` | README.md | `src/explain-failure.ts` — calls `rpcFn(url, "getTransaction", ...)` raw; no `Server` import |
-| 8 | `npm run demo` prints an explanation without a network call | README.md | `src/demo.ts` — builds transaction in-process; `npm run demo` output verified locally |
-| 9 | `docs/error-codes.md` is generated from the same data the code uses | docs/error-codes.md | `scripts/gen-error-docs.ts` imports `TX_CODES` and `OP_CODES` from `src/error-codes.ts`; CI checks staleness |
-| 10 | Golden files match computed output | test/fixtures/golden/ | `test/golden.test.ts` — 12 golden tests pass |
-| 11 | No live testnet evidence in Part 1 | README.md | All tests are offline; no RPC URLs in test code except injected fake |
-| 12 | The web page does not exist yet | README.md | No `index.html` or web build in the repo |
+Current suite size as of this commit: 163 tests passing
+(`npm test`, output quoted in the PR body), across five test files plus golden
+cases.
+
+| # | Claim | Where | Evidence (as of this commit) |
+|---|-------|-------|------------------------------|
+| 1 | Node.js 22 or newer is required | README.md | `package.json` `engines.node = ">=22"`; CI matrix runs Node 22 and 24 (`.github/workflows/ci.yml`) |
+| 2 | The package is not published to a registry | README.md | `npm view txexplain version` returns 404; README contains no install-from-registry commands |
+| 3 | Build from checkout: `npm ci`, `npm run build`, then `node dist/src/cli.js ...` works | README.md | Both commands run clean in this commit's verification; `dist/src/cli.js` exists after build |
+| 4 | The CLI works via `npm link` as `txexplain ...` | README.md, docs/cli.md | `bin` entry in `package.json` points at `./dist/src/cli.js`; link-run itself: not yet verified |
+| 5 | `tx` explains a payment envelope and exits 0 | README.md, docs/cli.md | `test/cli.test.ts` "exits 0 and explains a payment" |
+| 6 | Recorded payment example in the README is real CLI output | README.md | README block between `EXAMPLE:PAYMENT` markers equals the payment section of `docs/examples.md`; `node dist/scripts/run-examples.js --check` exits 0 |
+| 7 | `examples/` holds three real XDR inputs (payment, account merge, failed result) | README.md, docs/testing.md | `ls examples/`; files regenerated deterministically by `scripts/run-examples.ts` |
+| 8 | `npm run examples` writes true CLI output into `docs/examples.md` | README.md, docs/testing.md | `node dist/scripts/run-examples.js --check` exits 0 after running `npm run examples` |
+| 9 | CI fails if `docs/examples.md` is stale | docs/testing.md, README.md | `.github/workflows/ci.yml` step "Check recorded CLI examples are up to date"; the script's `--check` mode diffs content and exits 1 |
+| 10 | `npm run demo` runs offline and prints an explanation | README.md | `npm run demo` output captured in this commit's verification; `src/demo.ts` builds the transaction in-process |
+| 11 | Demo account IDs differ between runs (random keypairs) | README.md | `src/demo.ts` calls `Keypair.random()`; two demo runs show different keys |
+| 12 | Exit code 0 means success | README.md, docs/cli.md | `test/cli.test.ts` tx/result success cases assert status 0 |
+| 13 | Exit code 2 for bad input / undecodable XDR | README.md, docs/cli.md | `test/cli.test.ts` "exits 2 on garbage XDR" |
+| 14 | Exit code 3 for network errors | README.md, docs/cli.md | `test/cli.test.ts` "exits 3 on an unreachable RPC endpoint" |
+| 15 | Exit code 4 for `PENDING` or `NOT_FOUND` | README.md, docs/cli.md | `test/cli.test.ts` hash-command cases assert status 4 for both states |
+| 16 | `--json` prints `state: "not_final"` with status `PENDING`/`NOT_FOUND` for non-final lookups | README.md, docs/cli.md | `test/cli.test.ts` JSON case; `test/explain-failure.test.ts` not_final describe block |
+| 17 | `--json` prints `state: "explained"` for decoded results | README.md, docs/cli.md | `test/explain-failure.test.ts` "result has state: explained" and RPC FAILED decode test |
+| 18 | Unset time bounds are `null` in `--json` | README.md, docs/cli.md | `test/cli.test.ts` `--json` null assertion; `test/explain-envelope.test.ts` timeBounds block |
+| 19 | Min time 0 prints "no start limit"; max time 0 prints "no expiry" | README.md (via example), docs/cli.md | `test/cli.test.ts` time-bound text cases; golden files carry `null` bounds |
+| 20 | Severity labels in text output are `[INFO]`, `[WARN]`, `[DANGER]` | docs/cli.md, README example | `test/cli.test.ts` label cases for all three severities |
+| 21 | Every listed operation kind gets a one-sentence explanation | README.md | `test/explain-envelope.test.ts` operations describe block — one `it` per kind |
+| 22 | Every risk flag has a trigger test and a non-trigger test | docs/risk-flags.md | `test/explain-envelope.test.ts` risk-flags describe block — trigger plus non-trigger per flag |
+| 23 | The `ACCOUNT_MERGE` flag test catches a mutated flag code | docs/testing.md | Mutation check executed in this commit: changing the flag code makes `npm run build && npm test` fail; restored afterwards |
+| 24 | Unknown error codes fall back to "no explanation known" | docs/error-codes.md consumers | `test/explain-failure.test.ts` unknown-code test |
+| 25 | Contract errors come from decoded `DiagnosticEvent` XDR, not text matching | README.md | `src/explain-failure.ts` `decodeDiagnosticEvents` uses `xdr.DiagnosticEvent.fromXDR` and `ScVal`/`ScError` accessors; tests build real event XDR |
+| 26 | Every `ScError` kind (contract 3, wasm vm, auth, budget, storage, value) is extracted from topics/data | README.md | `test/explain-failure.test.ts` diagnostic-events describe block — one `it` per kind |
+| 27 | A response with no diagnostic events yields no contract errors | README.md | `test/explain-failure.test.ts` empty-events case |
+| 28 | An undecodable diagnostic event does not crash | README.md | `test/explain-failure.test.ts` undecodable-event case |
+| 29 | Contract error numbers are reported as contract-defined without guessing | README.md, docs/cli.md | `test/explain-failure.test.ts` asserts the sentence names the contract-defined code and does not guess |
+| 30 | `PENDING`/`NOT_FOUND` are returned as non-final results, not throws | README.md | `test/explain-failure.test.ts` not_final describe block |
+| 31 | Simulation auth, return value, and events are read from both `results[]` and single `result` shapes, preferring `result` | README.md, docs/testing.md | `test/preview-invoke.test.ts` response-shape describe block |
+| 32 | Multi-line simulator error strings still yield the contract error code | README.md | `test/preview-invoke.test.ts` multi-line error case and `parseContractError` multi-line test |
+| 33 | Fee-bump wrapper results explain the inner transaction, marked as inner | README.md | `test/explain-failure.test.ts` fee-bump describe block, inner-sentence assertions |
+| 34 | Inner operation failures inside fee-bump wrappers are decoded and explained | README.md | `test/explain-failure.test.ts` inner operation-results case (`paymentUnderfunded` inside `txFeeBumpInnerFailed`) |
+| 35 | `previewInvoke` uses a raw JSON-RPC fetch, not the SDK RPC client | docs/testing.md | `src/rpc.ts` uses `fetch` directly; tests inject `rpcCallOverride` |
+| 36 | Hash lookups call raw `getTransaction` JSON-RPC, not the SDK client | docs/testing.md | `src/explain-failure.ts` `fetchByHash` calls `rpcFn(url, "getTransaction", ...)`; fake-RPC tests drive it |
+| 37 | Fixtures are deterministic across builds (fixed time-bound constants) | docs/testing.md | `test/fixtures/fixtures.ts` constants; `test/golden.test.ts` two-consecutive-builds tests for fixture XDR and result XDR |
+| 38 | Golden test, update script, and `--check` compare the same serialised output | docs/testing.md | Both import `GOLDEN_CASES`/`serialise` from `test/fixtures/golden-cases.ts`; `node dist/scripts/update-golden.js --check` exits 0 twice and again after a delay |
+| 39 | `docs/error-codes.md` is generated from the runtime's code tables | docs/error-codes.md | `node dist/scripts/gen-error-docs.js --check` exits 0; generator imports `TX_CODES`/`OP_CODES` from `src/error-codes.ts` |
+| 40 | Golden files match computed output exactly (no stripping) | docs/testing.md | `test/golden.test.ts` compares `serialise(compute())` to file bytes; `--check` exits 0 |
+| 41 | All tests run offline | docs/testing.md | Test files inject fake RPC or a loopback server (`test/cli.test.ts` binds 127.0.0.1 only); suite passes with no external endpoint |
+| 42 | No live testnet evidence exists yet | README.md | Negative claim: no real hash or live RPC URL appears in tests; will be observed in a later part — not yet verified beyond code inspection |
+| 43 | No web page exists | README.md | `git ls-files \| grep -i '\.html$'` returns nothing |
+| 44 | The contract-call demo uses a synthetic in-process invocation | README.md | `test/fixtures/fixtures.ts` `txInvokeContract` builds the invocation with the SDK locally |
+| 45 | `npm audit` reports 2 high-severity findings in a TOML parser the pinned Stellar SDK depends on, and this project never parses TOML | README.md, SECURITY.md | `npm audit` output quoted in the PR body (as of this commit); no TOML parsing in `src/`, `test/`, or `scripts/` |
+| 46 | CI runs on pushes to all branches and on pull requests | docs/testing.md | `.github/workflows/ci.yml` `on: push` (no branch filter) and `pull_request` |
+| 47 | CI fails if `git status --porcelain` is non-empty after build and checks | docs/testing.md | `.github/workflows/ci.yml` final step exits 1 on any porcelain output; CI run itself: not yet verified on a push |
+| 48 | CLI reads XDR from stdin when passed `-` | README.md, docs/cli.md | `src/cli.ts` `readXdr` handles `-`; automated stdin test: not yet verified |
+| 49 | Test counts quoted anywhere are the real current counts | README.md, docs/testing.md, CHANGELOG.md | This commit's `npm test`: 163 tests passing, quoted above and in the CHANGELOG entry; the earlier CHANGELOG entry preserves the 122-test count recorded at its own date and is left unchanged |

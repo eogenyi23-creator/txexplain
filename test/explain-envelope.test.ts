@@ -45,6 +45,7 @@ import {
   txUnicodeMemo,
   txInflation,
   txRevokeSponsorship,
+  txNoExpiry,
   TESTNET,
   CONTRACT_ADDR,
   KP_DEST,
@@ -451,5 +452,35 @@ describe("explainEnvelope — robustness", () => {
     const full = txPayment();
     const truncated = full.slice(0, 20);
     assert.throws(() => explainEnvelope(truncated, opts), /Failed to parse/);
+  });
+});
+
+describe("explainEnvelope — timeBounds display (item 5)", () => {
+  it("minTime is null when minTime is 0 (no start limit)", () => {
+    // All fixtures use FIXTURE_MIN_TIME = 0
+    const r = explain(txPayment());
+    assert.ok(r.timeBounds !== null, "timeBounds should be present");
+    assert.equal(r.timeBounds!.minTime, null, "minTime 0 should be null");
+  });
+
+  it("maxTime is an ISO string when maxTime is non-zero", () => {
+    const r = explain(txPayment());
+    assert.ok(r.timeBounds !== null);
+    assert.ok(typeof r.timeBounds!.maxTime === "string", "maxTime should be an ISO string");
+    assert.match(r.timeBounds!.maxTime!, /^\d{4}-\d{2}-\d{2}T/);
+  });
+
+  it("maxTime is null when maxTime is 0 (no expiry)", () => {
+    const r = explain(txNoExpiry());
+    assert.ok(r.timeBounds !== null, "timeBounds should be present");
+    assert.equal(r.timeBounds!.maxTime, null, "maxTime 0 should be null (no expiry)");
+  });
+
+  it("minTime is an ISO string when minTime is non-zero", () => {
+    const r = explain(txNoExpiry());
+    assert.ok(r.timeBounds !== null);
+    assert.ok(typeof r.timeBounds!.minTime === "string", "minTime should be an ISO string");
+    assert.match(r.timeBounds!.minTime!, /^\d{4}-\d{2}-\d{2}T/);
+    assert.equal(r.timeBounds!.minTime, "1970-01-01T00:01:40.000Z");
   });
 });

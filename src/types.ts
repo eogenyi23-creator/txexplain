@@ -23,7 +23,7 @@ export interface ExplainResult {
   source: string;
   fee: string;
   memo: string;
-  timeBounds: { minTime: string; maxTime: string } | null;
+  timeBounds: { minTime: string | null; maxTime: string | null } | null;
   operations: OperationSummary[];
   flags: RiskFlag[];
 }
@@ -95,11 +95,26 @@ export interface FailureEntry {
   hint: string;
 }
 
+export interface ContractErrorEntry {
+  category: string;
+  code: string;
+  sentence: string;
+}
+
 export interface FailureResult {
+  state: "explained";
   transactionCode: FailureEntry;
   operationResults: FailureEntry[];
-  contractErrors: string[];
+  contractErrors: ContractErrorEntry[];
   raw: string;
+  /** Present when the top-level result is a fee-bump wrapper. */
+  innerResult?: FailureResult;
+}
+
+export interface NotFinalResult {
+  state: "not_final";
+  status: "PENDING" | "NOT_FOUND";
+  message: string;
 }
 
 // Options

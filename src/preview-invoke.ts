@@ -28,11 +28,18 @@ import { parseContractError } from "./explain-failure.js";
 /** Shape returned by simulateTransaction RPC method */
 interface SimulateResponse {
   error?: string;
+  /** Array form (older/common RPC servers) */
   results?: Array<{
     xdr?: string;
     auth?: string[];
     events?: string[];
   }>;
+  /** Single-object form (some RPC servers) */
+  result?: {
+    xdr?: string;
+    auth?: string[];
+    events?: string[];
+  };
   transactionData?: string;
   minResourceFee?: string;
   cost?: {
@@ -87,11 +94,13 @@ export async function previewInvoke(
     };
   }
 
+  // Prefer sim.result (single-object form) when both exist; fall back to results[0]
+  const firstResult = sim.result ?? sim.results?.[0];
+
   // Decode auth entries
   const authEntries: AuthEntry[] = [];
   const riskFlags: RiskFlag[] = [];
 
-  const firstResult = sim.results?.[0];
   if (firstResult?.auth) {
     for (const authB64 of firstResult.auth) {
       try {
@@ -131,7 +140,7 @@ export async function previewInvoke(
     }
   }
 
-  // Decode events
+  // Decode events (prefer top-level events, then result.events, then results[0].events)
   const events: SimEvent[] = [];
   const eventSources = sim.events ?? firstResult?.events ?? [];
   for (const eventB64 of eventSources) {
