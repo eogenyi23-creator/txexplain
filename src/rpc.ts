@@ -9,12 +9,14 @@ let _reqId = 1;
 
 /**
  * Make a raw JSON-RPC 2.0 call and return the result.
+ * Params are passed through verbatim: Soroban RPC expects a params *object*
+ * per method, so callers pass e.g. { hash } or { transaction }.
  * Throws on network errors, non-200 responses, and JSON-RPC errors.
  */
 export const rpcCall: RpcCallFn = async (
   url: string,
   method: string,
-  params: unknown[]
+  params: unknown
 ): Promise<unknown> => {
   const id = _reqId++;
   const body = JSON.stringify({

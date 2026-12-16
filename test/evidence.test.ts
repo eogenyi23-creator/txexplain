@@ -1,0 +1,321 @@
+/**
+ * Evidence replay tests.
+ *
+ * Every record in evidence/run.json is loaded and replayed offline:
+ *   - Required fields are validated (no network needed).
+ *   - Stored hashes are verified against the SDK-derived hash of the signed XDR.
+ *   - explainEnvelope is re-run on the stored unsigned XDR and the output is
+ *     compared to the stored before-explanation.
+ *   - decodeResultXdr / explainFailure is re-run on stored result XDR and
+ *     compared to the stored after-explanation.
+ *   - No secret keys appear anywhere in evidence files or simulation files.
+ *
+ * Also: the three real testnet simulation fixtures are run through previewInvoke
+ * offline to verify the tool handles the shapes the live server actually sends.
+ */
+
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { TransactionBuilder, Networks } from "@stellar/stellar-sdk";
+import { explainEnvelope } from "../src/explain-envelope.js";
+import { decodeResultXdr } from "../src/explain-failure.js";
+import { previewInvoke } from "../src/preview-invoke.js";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+// dist/test/ → repo root is two levels up
+const root = resolve(__dirname, "../..");
+const evidenceDir = resolve(root, "evidence");
+
+// Secret-key pattern: S + 55 base32 chars (Stellar secret key format)
+const SECRET_KEY_RE = /S[A-Z2-7]{55}/;
+
+interface EvidenceRecord {
+  id: string;
+  description: string;
+  networkPassphrase: string;
+  utcTime: string;
+  ledger: number | null;
+  txHash: string | null;
+  unsignedEnvelopeXdr: string | null;
+  signedEnvelopeXdr: string | null;
+  response: {
+    status: string;
+    resultXdr?: string;
+    errorResultXdr?: string;
+    diagnosticEventsXdr?: string[];
+  } | null;
+  explanationBefore: { envelope: unknown; preview?: unknown } | null;
+  explanationAfter: unknown | null;
+  simulationFile: string | null;
+  matches_reality: "yes" | "no" | "partly";
+  matches_reason: string;
+}
+
+const records: EvidenceRecord[] = JSON.parse(
+  readFileSync(resolve(evidenceDir, "run.json"), "utf8")
+) as EvidenceRecord[];
+
+// ---- required-fields check -----------------------------------------------
+describe("evidence/run.json — required fields", () => {
+  const required: (keyof EvidenceRecord)[] = [
+    "id",
+    "description",
+    "networkPassphrase",
+    "utcTime",
+    "matches_reality",
+    "matches_reason",
+  ];
+
+  for (const rec of records) {
+    it(`record ${rec.id} has all required fields`, () => {
+      for (const field of required) {
+        assert.notEqual(
+          rec[field],
+          undefined,
+          `record ${rec.id} is missing field "${field}"`
+        );
+        assert.notEqual(
+          rec[field],
+          null,
+          `record ${rec.id} has null "${field}"`
+        );
+      }
+    });
+  }
+
+  it("matches_reality values are only yes/no/partly", () => {
+    for (const rec of records) {
+      assert.ok(
+        ["yes", "no", "partly"].includes(rec.matches_reality),
+        `record ${rec.id} matches_reality="${rec.matches_reality}" is invalid`
+      );
+    }
+  });
+});
+
+// ---- no-secret check ---------------------------------------------------------
+describe("evidence files — no secret keys", () => {
+  it("evidence/run.json contains no secret key patterns", () => {
+    const raw = readFileSync(resolve(evidenceDir, "run.json"), "utf8");
+    assert.ok(
+      !SECRET_KEY_RE.test(raw),
+      "evidence/run.json contains a string matching a Stellar secret key pattern"
+    );
+  });
+
+  const simDir = resolve(evidenceDir, "simulations");
+  let simFiles: string[] = [];
+  try {
+    simFiles = readdirSync(simDir).filter((f) => f.endsWith(".json"));
+  } catch {
+    // simulations dir may not exist in a fresh clone before the live run
+  }
+
+  for (const fname of simFiles) {
+    it(`simulations/${fname} contains no secret key patterns`, () => {
+      const raw = readFileSync(resolve(simDir, fname), "utf8");
+      assert.ok(
+        !SECRET_KEY_RE.test(raw),
+        `simulations/${fname} contains a string matching a Stellar secret key pattern`
+      );
+    });
+  }
+});
+
+// ---- hash integrity ----------------------------------------------------------
+describe("evidence/run.json — stored hashes match signed XDR", () => {
+  const withSignedEnv = records.filter(
+    (r) => r.signedEnvelopeXdr && r.txHash
+  );
+
+  for (const rec of withSignedEnv) {
+    it(`record ${rec.id}: hash(signedXdr) === stored txHash`, () => {
+      const tx = TransactionBuilder.fromXDR(
+        rec.signedEnvelopeXdr!,
+        Networks.TESTNET
+      );
+      const computed = tx.hash().toString("hex");
+      assert.equal(
+        computed,
+        rec.txHash,
+        `record ${rec.id}: computed hash ${computed.slice(0, 20)}… ≠ stored ${rec.txHash!.slice(0, 20)}…`
+      );
+    });
+  }
+});
+
+// ---- before-explanation replay -----------------------------------------------
+describe("evidence/run.json — explainEnvelope replay", () => {
+  const withEnvelope = records.filter(
+    (r) => r.unsignedEnvelopeXdr && r.explanationBefore?.envelope
+  );
+
+  for (const rec of withEnvelope) {
+    it(`record ${rec.id}: explainEnvelope output matches stored before-explanation`, () => {
+      const result = explainEnvelope(rec.unsignedEnvelopeXdr!, {
+        networkPassphrase: rec.networkPassphrase,
+      });
+      // Compare the full serialised output
+      assert.deepEqual(
+        JSON.parse(JSON.stringify(result)),
+        JSON.parse(JSON.stringify(rec.explanationBefore!.envelope))
+      );
+    });
+  }
+});
+
+// ---- after-explanation replay ------------------------------------------------
+describe("evidence/run.json — decodeResultXdr replay", () => {
+  const withResult = records.filter((r) => {
+    const resultXdr =
+      r.response?.resultXdr ?? r.response?.errorResultXdr;
+    return resultXdr && r.explanationAfter;
+  });
+
+  for (const rec of withResult) {
+    it(`record ${rec.id}: decodeResultXdr output matches stored after-explanation`, () => {
+      const resultXdr =
+        rec.response!.resultXdr ?? rec.response!.errorResultXdr!;
+      const diagEvents = rec.response?.diagnosticEventsXdr;
+      const result = decodeResultXdr(resultXdr, diagEvents);
+      assert.deepEqual(
+        JSON.parse(JSON.stringify(result)),
+        JSON.parse(JSON.stringify(rec.explanationAfter))
+      );
+    });
+  }
+});
+
+// ---- real testnet simulation fixtures ----------------------------------------
+describe("real testnet simulation fixtures — previewInvoke offline", () => {
+  // These fixtures were copied from live simulation responses.
+  // We use the unsigned XDR from the corresponding evidence records to replay offline.
+
+  // Fixtures live in test/fixtures/; compiled to dist/test/ so go two levels up then into test/fixtures/
+  const fixtureDir = resolve(__dirname, "../../test/fixtures");
+
+  // Helper: load a fixture and the corresponding evidence record
+  function loadFixture(fname: string): Record<string, unknown> {
+    return JSON.parse(
+      readFileSync(resolve(fixtureDir, fname), "utf8")
+    ) as Record<string, unknown>;
+  }
+
+  function envelopeForRecord(id: string): string {
+    const rec = records.find((r) => r.id === id);
+    assert.ok(rec, `evidence record ${id} not found`);
+    assert.ok(rec.unsignedEnvelopeXdr, `record ${id} has no unsignedEnvelopeXdr`);
+    return rec.unsignedEnvelopeXdr!;
+  }
+
+  // Scenario 5: success with auth — the live server uses the results[] array shape
+  it("real-testnet-success-with-auth.json: previewInvoke returns ok:true with auth and footprint", async () => {
+    const sim = loadFixture("real-testnet-success-with-auth.json");
+    // Confirm this fixture uses the results[] array shape (not result object)
+    assert.ok(
+      Array.isArray(sim.results),
+      "fixture should use results[] array shape (as the live server returns)"
+    );
+    assert.ok(
+      sim.result === undefined,
+      "fixture should NOT have a result object (live server uses results[])"
+    );
+
+    const xdrBase64 = envelopeForRecord("5");
+    const result = await previewInvoke(xdrBase64, {
+      rpcUrl: "unused",
+      networkPassphrase: Networks.TESTNET,
+      rpcCallOverride: async () => sim,
+    });
+
+    assert.ok(result.ok === true, `expected ok:true, got: ${JSON.stringify(result)}`);
+    if (result.ok) {
+      assert.ok(result.auth.length > 0, "expected at least one auth entry");
+      const firstAuth = result.auth[0];
+      assert.ok(firstAuth, "first auth entry must exist");
+      assert.equal(firstAuth.function, "transfer");
+      assert.ok(result.footprint.readOnly >= 0);
+      assert.ok(result.footprint.readWrite > 0);
+      assert.ok(Number(result.fees.minResourceFee) > 0);
+    }
+  });
+
+  // Scenario 10: error — simulator error string with contract error code
+  it("real-testnet-error.json: previewInvoke returns ok:false with contract error in reason", async () => {
+    const sim = loadFixture("real-testnet-error.json");
+    assert.ok(typeof sim.error === "string", "fixture should have error string");
+
+    const xdrBase64 = envelopeForRecord("10");
+    const result = await previewInvoke(xdrBase64, {
+      rpcUrl: "unused",
+      networkPassphrase: Networks.TESTNET,
+      rpcCallOverride: async () => sim,
+    });
+
+    assert.ok(result.ok === false, `expected ok:false, got: ${JSON.stringify(result)}`);
+    if (!result.ok) {
+      assert.ok(
+        /contract error code/i.test(result.reason),
+        `expected "Contract error code" in reason, got: ${result.reason}`
+      );
+    }
+  });
+
+  // Scenario 11: success with no auth (SAC on-ledger transfer — auth is attached
+  // from simulation but results[0].auth may be empty after drain)
+  it("real-testnet-success-no-auth.json: previewInvoke returns ok:true with footprint", async () => {
+    const sim = loadFixture("real-testnet-success-no-auth.json");
+    assert.ok(
+      Array.isArray(sim.results),
+      "fixture should use results[] array shape"
+    );
+
+    const xdrBase64 = envelopeForRecord("11");
+    const result = await previewInvoke(xdrBase64, {
+      rpcUrl: "unused",
+      networkPassphrase: Networks.TESTNET,
+      rpcCallOverride: async () => sim,
+    });
+
+    assert.ok(result.ok === true, `expected ok:true, got: ${JSON.stringify(result)}`);
+    if (result.ok) {
+      assert.ok(result.footprint.readOnly >= 0);
+      assert.ok(result.footprint.readWrite >= 0);
+    }
+  });
+
+  // Confirm the tool handles results[] array shape (the shape the live server uses)
+  it("results[] array shape is accepted (live server shape)", async () => {
+    const sim = loadFixture("real-testnet-success-with-auth.json");
+    const xdrBase64 = envelopeForRecord("5");
+    const result = await previewInvoke(xdrBase64, {
+      rpcUrl: "unused",
+      networkPassphrase: Networks.TESTNET,
+      rpcCallOverride: async () => sim,
+    });
+    assert.ok(result.ok === true);
+  });
+
+  // Confirm the tool also handles single result object shape
+  it("single result object shape is also accepted", async () => {
+    // Convert the results[] fixture to result object shape
+    const sim = loadFixture("real-testnet-success-with-auth.json");
+    const resultsArray = sim.results as unknown[];
+    const asResultObject = {
+      ...sim,
+      result: resultsArray[0],
+      results: undefined,
+    };
+    const xdrBase64 = envelopeForRecord("5");
+    const result = await previewInvoke(xdrBase64, {
+      rpcUrl: "unused",
+      networkPassphrase: Networks.TESTNET,
+      rpcCallOverride: async () => asResultObject,
+    });
+    assert.ok(result.ok === true);
+  });
+});

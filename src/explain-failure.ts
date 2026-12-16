@@ -407,7 +407,7 @@ async function fetchByHash(
   rpcUrl: string,
   rpcFn: RpcCallFn
 ): Promise<{ resultXdr: string; diagnosticEventsXdr?: string[] } | NotFinalResult> {
-  const raw = await rpcFn(rpcUrl, "getTransaction", [{ hash }]);
+  const raw = await rpcFn(rpcUrl, "getTransaction", { hash });
 
   const response = raw as {
     status?: string;

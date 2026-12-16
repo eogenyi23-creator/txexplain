@@ -5,3 +5,5 @@ dist/
 coverage/
 .nyc_output/
 *.tsbuildinfo
+
+.live-keys.json

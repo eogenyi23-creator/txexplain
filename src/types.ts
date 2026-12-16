@@ -137,5 +137,5 @@ export interface FailureOptions {
 export type RpcCallFn = (
   url: string,
   method: string,
-  params: unknown[]
+  params: unknown
 ) => Promise<unknown>;

@@ -18,10 +18,21 @@ npm test
 | `test/preview-invoke.test.ts` | Fake RPC responses: success with no auth, success with auth entries, success with sub-invocations, simulator error (single- and multi-line), network error, bad XDR input, both simulation response shapes (`results[]` array and single `result` object) |
 | `test/golden.test.ts` | Twelve golden cases compared against stored JSON snapshots, plus determinism tests that fail if any fixture or result-XDR builder produces different output/XDR on two consecutive builds |
 | `test/cli.test.ts` | The built CLI run as a child process: exit codes (0, 2, 3, 4), time-bound text ("no start limit"/"no expiry"), severity labels ([INFO]/[WARN]/[DANGER]), `--json` null time bounds and `state: not_final`; uses only a loopback HTTP server started inside the test |
+| `test/evidence.test.ts` | Evidence replay: loads every record in `evidence/run.json`, replays `explainEnvelope` and `decodeResultXdr` on the stored XDR, asserts outputs match stored before/after explanations, verifies stored hashes via the SDK, scans evidence and simulation files for secret-key patterns; also runs `previewInvoke` against the three real testnet simulation fixtures (`real-testnet-*.json`). |
 
 ## Fixtures
 
 `test/fixtures/fixtures.ts` builds all test transactions in-process using the SDK. No pre-built XDR files are stored for tests. Every fixture sets fixed time bounds (`FIXTURE_MIN_TIME = 0`, `FIXTURE_MAX_TIME = 2000000000`) instead of `setTimeout`, so fixture XDR and explained output are byte-for-byte deterministic across builds and machines. `test/golden.test.ts` fails if any fixture produces different XDR or output on two consecutive builds.
+
+Three real testnet simulation fixtures are stored in `test/fixtures/`:
+
+| File | Source scenario | Shape |
+|------|----------------|-------|
+| `real-testnet-success-with-auth.json` | Scenario 5 (SAC transfer, success) | `results[]` array with one auth entry |
+| `real-testnet-error.json` | Scenario 10 (SAC simulation failure) | `error` string only |
+| `real-testnet-success-no-auth.json` | Scenario 11 (SAC transfer, drained account) | `results[]` array, no auth |
+
+These confirm that `soroban-testnet.stellar.org` uses the `results[]` array shape (not the `result` object shape).
 
 ## Golden files
 
@@ -33,13 +44,28 @@ npm run update-golden
 
 The CI workflow runs `node dist/scripts/update-golden.js --check` and fails if the files are stale.
 
+## Evidence tests
+
+`test/evidence.test.ts` runs entirely offline from the stored `evidence/run.json` and the three real simulation fixtures. It:
+
+1. Checks all required fields are present and non-null in every record.
+2. Scans `evidence/run.json` and all `evidence/simulations/*.json` for strings matching the Stellar secret key pattern (`S` + 55 base32 characters).
+3. For each record with a signed envelope XDR and a stored hash, computes `Transaction.hash()` via the SDK and asserts it equals the stored value.
+4. For each record with an unsigned envelope XDR, re-runs `explainEnvelope` and deep-equals the result against the stored before-explanation.
+5. For each record with a result XDR (or errorResultXdr), re-runs `decodeResultXdr` and deep-equals the result against the stored after-explanation.
+6. Runs `previewInvoke` against each real simulation fixture and asserts expected properties.
+
+### Adding a new evidence scenario
+
+1. Add the scenario to `scripts/live/run-live.ts` following the pattern of existing scenarios.
+2. Run `npm run live` (network required).
+3. Copy the relevant simulation file to `test/fixtures/real-testnet-<description>.json` if it represents a new response shape.
+4. Add a test for the new fixture in `test/evidence.test.ts` under "real testnet simulation fixtures".
+5. Run `npm test` to confirm all evidence tests pass.
+
 ## Recorded CLI examples
 
-`examples/` holds three real XDR inputs (a payment, an account merge, a failed
-result) regenerated from the deterministic fixtures on every run of
-`npm run examples`. That script runs the built CLI on each file and writes the
-true output into `docs/examples.md`. `node dist/scripts/run-examples.js --check`
-fails if `docs/examples.md` is stale.
+`examples/` holds three real XDR inputs (a payment, an account merge, a failed result) regenerated from the deterministic fixtures on every run of `npm run examples`. That script runs the built CLI on each file and writes the true output into `docs/examples.md`. `node dist/scripts/run-examples.js --check` fails if `docs/examples.md` is stale.
 
 ## Mutation check
 
@@ -54,7 +80,7 @@ This check documents that the test is actually testing the flag code and not acc
 
 ## Synthetic vs real RPC responses
 
-The `previewInvoke` tests use synthetic canned responses (marked `synthetic` in the fixture variable names). Real testnet responses will be added in Part 2, alongside real transaction hashes.
+The `previewInvoke` tests use synthetic canned responses (marked `synthetic` in the fixture variable names). Three real testnet simulation responses are stored in `test/fixtures/real-testnet-*.json` and exercised by `test/evidence.test.ts`. See `docs/testnet-run.md` for details on the response shapes the live server actually sends.
 
 ## CI
 
