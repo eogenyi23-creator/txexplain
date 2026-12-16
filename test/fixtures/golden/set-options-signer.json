@@ -1,0 +1,34 @@
+{
+  "network": "Test SDF Network ; September 2015",
+  "source": "GDUC…VOI5",
+  "fee": "100 stroops",
+  "memo": "none",
+  "timeBounds": {
+    "minTime": "1970-01-01T00:00:00.000Z",
+    "maxTime": "2026-12-16T00:05:57.000Z"
+  },
+  "operations": [
+    {
+      "kind": "setOptions",
+      "sentence": "Set options: set master weight to 1; set low threshold to 1; set medium threshold to 2; set high threshold to 3; add/update signer GACK…V6GG with weight 2.",
+      "details": {
+        "masterWeight": 1,
+        "lowThreshold": 1,
+        "medThreshold": 2,
+        "highThreshold": 3,
+        "signer": {
+          "key": "GACK…V6GG",
+          "weight": 2
+        }
+      },
+      "flags": [
+        {
+          "code": "SET_SIGNER_OR_THRESHOLD",
+          "severity": "danger",
+          "message": "This operation changes signers, master weight, or signing thresholds — it alters who controls the account."
+        }
+      ]
+    }
+  ],
+  "flags": []
+}

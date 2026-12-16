@@ -1,0 +1,29 @@
+{
+  "kind": "fee-bump",
+  "feeSource": "GACK…V6GG",
+  "baseFee": "0.00004 XLM",
+  "inner": {
+    "network": "Test SDF Network ; September 2015",
+    "source": "GDUC…VOI5",
+    "fee": "100 stroops",
+    "memo": "none",
+    "timeBounds": {
+      "minTime": "1970-01-01T00:00:00.000Z",
+      "maxTime": "2026-12-16T00:05:57.000Z"
+    },
+    "operations": [
+      {
+        "kind": "payment",
+        "sentence": "Pay 1 XLM to GDV4…Q5AU.",
+        "details": {
+          "destination": "GDV4V3HTZEUJ6X4HR4LTW7PBM4I5Y5PQGXWBE6DMKRAENCYPXKHGQ5AU",
+          "asset": "XLM",
+          "amount": "1"
+        },
+        "flags": []
+      }
+    ],
+    "flags": []
+  },
+  "flags": []
+}

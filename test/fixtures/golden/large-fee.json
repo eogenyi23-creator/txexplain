@@ -1,0 +1,29 @@
+{
+  "network": "Test SDF Network ; September 2015",
+  "source": "GDUC…VOI5",
+  "fee": "1000001 stroops",
+  "memo": "none",
+  "timeBounds": {
+    "minTime": "1970-01-01T00:00:00.000Z",
+    "maxTime": "2026-12-16T00:05:57.000Z"
+  },
+  "operations": [
+    {
+      "kind": "payment",
+      "sentence": "Pay 1 XLM to GDV4…Q5AU.",
+      "details": {
+        "destination": "GDV4V3HTZEUJ6X4HR4LTW7PBM4I5Y5PQGXWBE6DMKRAENCYPXKHGQ5AU",
+        "asset": "XLM",
+        "amount": "1"
+      },
+      "flags": []
+    }
+  ],
+  "flags": [
+    {
+      "code": "LARGE_FEE",
+      "severity": "warn",
+      "message": "Fee of 1000001 stroops is more than 100x the base fee (100 stroops for 1 operation)."
+    }
+  ]
+}

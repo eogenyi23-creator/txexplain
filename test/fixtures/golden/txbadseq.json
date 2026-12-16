@@ -1,0 +1,10 @@
+{
+  "transactionCode": {
+    "code": "txBadSeq",
+    "sentence": "The transaction sequence number does not match the account's current sequence.",
+    "hint": "Reload the account and rebuild the transaction with the current sequence number."
+  },
+  "operationResults": [],
+  "contractErrors": [],
+  "raw": "AAAAAAAAAGT////7AAAAAA=="
+}

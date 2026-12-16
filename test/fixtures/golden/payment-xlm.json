@@ -1,0 +1,23 @@
+{
+  "network": "Test SDF Network ; September 2015",
+  "source": "GDUC…VOI5",
+  "fee": "100 stroops",
+  "memo": "none",
+  "timeBounds": {
+    "minTime": "1970-01-01T00:00:00.000Z",
+    "maxTime": "2026-12-16T00:05:57.000Z"
+  },
+  "operations": [
+    {
+      "kind": "payment",
+      "sentence": "Pay 10 XLM to GDV4…Q5AU.",
+      "details": {
+        "destination": "GDV4V3HTZEUJ6X4HR4LTW7PBM4I5Y5PQGXWBE6DMKRAENCYPXKHGQ5AU",
+        "asset": "XLM",
+        "amount": "10"
+      },
+      "flags": []
+    }
+  ],
+  "flags": []
+}
