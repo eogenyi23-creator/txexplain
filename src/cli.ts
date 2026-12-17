@@ -5,17 +5,19 @@
  * Usage:
  *   txexplain tx <xdr> [--network testnet|public|<passphrase>] [--json]
  *   txexplain preview <xdr> --rpc <url> [--network ...] [--json]
+ *   txexplain check <xdr> --rpc <url> [--network ...] [--json]
  *   txexplain hash <txhash> --rpc <url> [--json]
  *   txexplain result <resultXdr> [--json]
  *
  * XDR can be supplied as an argument or read from stdin by passing "-".
- * Exit codes: 0 success, 2 bad input, 3 network error.
+ * Exit codes: 0 success, 2 bad input, 3 network error, 4 not yet final.
  */
 
 import { readFileSync } from "node:fs";
 import { Networks } from "@stellar/stellar-sdk";
 import { explainEnvelope } from "./explain-envelope.js";
 import { previewInvoke } from "./preview-invoke.js";
+import { checkEnvelope } from "./check.js";
 import { explainFailure } from "./explain-failure.js";
 import type {
   ExplainResult,
@@ -26,6 +28,7 @@ import type {
   PreviewError,
   FailureResult,
   NotFinalResult,
+  CheckResult,
 } from "./types.js";
 
 const isTTY = process.stdout.isTTY;
@@ -194,6 +197,17 @@ function printSubInvocations(subs: { function: string; subInvocations: typeof su
   }
 }
 
+function printCheck(result: CheckResult): void {
+  if (result.findings.length === 0) {
+    console.log("No findings: nothing likely to go wrong based on current ledger state.");
+    return;
+  }
+  console.log(`Check findings (${result.findings.length}):`);
+  for (const f of result.findings) {
+    console.log(`  ${severityLabel(f.severity)} [${f.code}] ${f.sentence}`);
+  }
+}
+
 function printFailure(result: FailureResult): void {
   const { transactionCode, operationResults, contractErrors } = result;
   console.log(bold("Transaction result"));
@@ -304,6 +318,47 @@ async function main(): Promise<void> {
     process.exit(0);
   }
 
+  if (command === "check") {
+    if (!xdrArg) {
+      console.error("Error: XDR argument is required. Use - to read from stdin.");
+      process.exit(2);
+    }
+    if (!rpc) {
+      console.error("Error: --rpc <url> is required for check.");
+      process.exit(2);
+    }
+    let xdrStr: string;
+    try {
+      xdrStr = readXdr(xdrArg);
+    } catch {
+      console.error("Error: could not read XDR from stdin.");
+      process.exit(2);
+    }
+
+    let result: CheckResult;
+    try {
+      result = await checkEnvelope(xdrStr, {
+        rpcUrl: rpc,
+        networkPassphrase: networkPassphrase,
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg.toLowerCase().includes("network") || msg.toLowerCase().includes("fetch")) {
+        console.error(`Network error: ${msg}`);
+        process.exit(3);
+      }
+      console.error(`Error: ${msg}`);
+      process.exit(2);
+    }
+
+    if (json) {
+      console.log(JSON.stringify(result, null, 2));
+    } else {
+      printCheck(result);
+    }
+    process.exit(result.findings.length === 0 ? 0 : 1);
+  }
+
   if (command === "hash") {
     if (!hash) {
       console.error("Error: transaction hash is required.");
@@ -385,6 +440,7 @@ txexplain — explains Stellar transactions in plain English
 Usage:
   txexplain tx <xdr> [--network testnet|public|<passphrase>] [--json]
   txexplain preview <xdr> --rpc <url> [--network ...] [--json]
+  txexplain check <xdr> --rpc <url> [--network ...] [--json]
   txexplain hash <txhash> --rpc <url> [--json]
   txexplain result <resultXdr> [--json]
 
