@@ -68,6 +68,7 @@ describe("evidence/run.json — required fields", () => {
     "utcTime",
     "matches_reality",
     "matches_reason",
+    "kind",
   ];
 
   for (const rec of records) {
