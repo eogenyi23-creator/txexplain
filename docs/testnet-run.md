@@ -76,7 +76,9 @@ The error response (simulation failure, scenario 10) returned only `error` (a st
 
 ## What did not match
 
-Nothing failed: all 19 records have `matches_reality: "yes"`. Two scenarios produced unexpected outcomes during development that led to code fixes (see below).
+All 19 records have `matches_reality: "yes". Two scenarios produced unexpected outcomes during development that led to code fixes (see below). In scenarios 6 to 9 and 11, the "before" explanation describes the transaction correctly but cannot know it will fail, because the envelope alone does not contain the account state; the failure is explained after the fact. Item B below adds a pre-send check for the cases that can be detected.
+
+Scenario 11 depends on setup payments that drained the source account (they sit between the ledgers of scenarios 8 and 11). They are not recorded in the original evidence run.
 
 ---
 
