@@ -35,11 +35,14 @@ const SECRET_KEY_RE = /S[A-Z2-7]{55}/;
 
 interface EvidenceRecord {
   id: string;
+  kind: "scenario" | "funding" | "setup";
   description: string;
   networkPassphrase: string;
   utcTime: string;
   ledger: number | null;
   txHash: string | null;
+  /** Present only when a hash cannot be re-derived from a stored envelope. */
+  unverifiable_offline?: boolean;
   unsignedEnvelopeXdr: string | null;
   signedEnvelopeXdr: string | null;
   response: {
@@ -54,6 +57,7 @@ interface EvidenceRecord {
   matches_reality: "yes" | "no" | "partly";
   matches_reason: string;
 }
+
 
 const records: EvidenceRecord[] = JSON.parse(
   readFileSync(resolve(evidenceDir, "run.json"), "utf8")
@@ -93,6 +97,35 @@ describe("evidence/run.json — required fields", () => {
       assert.ok(
         ["yes", "no", "partly"].includes(rec.matches_reality),
         `record ${rec.id} matches_reality="${rec.matches_reality}" is invalid`
+      );
+    }
+  });
+
+  it("kind values are only scenario, funding or setup", () => {
+    for (const rec of records) {
+      assert.ok(
+        ["scenario", "funding", "setup"].includes(rec.kind),
+        `record ${rec.id} kind="${String(rec.kind)}" is invalid`
+      );
+    }
+  });
+
+  it("every record carries a non-empty matches_reason sentence", () => {
+    for (const rec of records) {
+      assert.ok(
+        rec.matches_reason.trim().length > 0,
+        `record ${rec.id} has an empty matches_reason`
+      );
+    }
+  });
+
+  it("no record stores a hash that cannot be re-derived from a signed envelope", () => {
+    for (const rec of records) {
+      if (!rec.txHash) continue;
+      if (rec.unverifiable_offline === true) continue;
+      assert.ok(
+        rec.signedEnvelopeXdr,
+        `record ${rec.id} stores txHash but no signedEnvelopeXdr; set txHash to null or mark the record unverifiable_offline: true`
       );
     }
   });
