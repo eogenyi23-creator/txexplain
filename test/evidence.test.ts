@@ -10,8 +10,13 @@
  *     compared to the stored after-explanation.
  *   - No secret keys appear anywhere in evidence files or simulation files.
  *
- * Also: the three real testnet simulation fixtures are run through previewInvoke
- * offline to verify the tool handles the shapes the live server actually sends.
+ * Also:
+ *   - The three real testnet simulation fixtures are run through previewInvoke
+ *     offline to verify the tool handles the shapes the live server actually sends.
+ *   - Every record in evidence/check-run.json is replayed offline: the hash is
+ *     re-derived from the stored signed envelope, and checkEnvelope is re-run
+ *     with a fake RPC built from the stored rpcLog, then compared with the
+ *     stored findings.
  */
 
 import { describe, it } from "node:test";
@@ -23,6 +28,8 @@ import { TransactionBuilder, Networks } from "@stellar/stellar-sdk";
 import { explainEnvelope } from "../src/explain-envelope.js";
 import { decodeResultXdr } from "../src/explain-failure.js";
 import { previewInvoke } from "../src/preview-invoke.js";
+import { checkEnvelope } from "../src/check.js";
+import type { CheckFinding } from "../src/check.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -353,3 +360,119 @@ describe("real testnet simulation fixtures — previewInvoke offline", () => {
     assert.ok(result.ok === true);
   });
 });
+
+// ---- check-run.json offline replay ------------------------------------------
+// evidence/check-run.json holds a record per live check scenario. Each record
+// stores:
+//   - signedEnvelopeXdr: the signed envelope that was checked
+//   - txHash: the hash the network returned (or null if the network rejected it)
+//   - checkOutput: the findings produced by checkEnvelope at run time
+//   - rpcLog: the sequence of raw JSON-RPC calls and responses that
+//             checkEnvelope made; replaying these offline proves that the
+//             same findings are produced from the same ledger state
+
+interface CheckRunRpcEntry {
+  method: string;
+  params: unknown;
+  result: unknown;
+}
+
+interface CheckRunRecord {
+  id: string;
+  expectedFinding: string;
+  description: string;
+  networkPassphrase: string;
+  signedEnvelopeXdr: string;
+  txHash: string | null;
+  checkOutput: { findings: CheckFinding[] };
+  rpcLog: CheckRunRpcEntry[];
+  prediction: "right" | "wrong" | "partial";
+  predictionReason: string;
+}
+
+const checkRunRecords: CheckRunRecord[] = JSON.parse(
+  readFileSync(resolve(evidenceDir, "check-run.json"), "utf8")
+) as CheckRunRecord[];
+
+describe("evidence/check-run.json — no secret keys", () => {
+  it("evidence/check-run.json contains no secret key patterns", () => {
+    const raw = readFileSync(resolve(evidenceDir, "check-run.json"), "utf8");
+    assert.ok(
+      !SECRET_KEY_RE.test(raw),
+      "evidence/check-run.json contains a string matching a Stellar secret key pattern"
+    );
+  });
+});
+
+describe("evidence/check-run.json — stored hashes match signed XDR", () => {
+  for (const rec of checkRunRecords) {
+    if (!rec.signedEnvelopeXdr || !rec.txHash) continue;
+    it(`record ${rec.id}: hash(signedEnvelopeXdr) === stored txHash`, () => {
+      const tx = TransactionBuilder.fromXDR(
+        rec.signedEnvelopeXdr,
+        Networks.TESTNET
+      );
+      const computed = tx.hash().toString("hex");
+      assert.equal(
+        computed,
+        rec.txHash,
+        `record ${rec.id}: computed hash ${computed.slice(0, 20)}… ≠ stored ${rec.txHash!.slice(0, 20)}…`
+      );
+    });
+  }
+});
+
+describe("evidence/check-run.json — offline checkEnvelope replay from rpcLog", () => {
+  for (const rec of checkRunRecords) {
+    it(`record ${rec.id} (${rec.description}): replay produces same findings`, async () => {
+      // Build a fake RPC that replays the stored rpcLog in order. Each call
+      // consumes the next matching entry from the log.
+      const log = [...rec.rpcLog];
+      let callIndex = 0;
+      const replayRpc = async (
+        _url: string,
+        method: string,
+        _params: unknown
+      ): Promise<unknown> => {
+        const entry = log[callIndex++];
+        if (!entry) {
+          throw new Error(
+            `replay: no more rpcLog entries for record ${rec.id} (call ${callIndex - 1}, method ${method})`
+          );
+        }
+        if (entry.method !== method) {
+          throw new Error(
+            `replay: expected method "${entry.method}" but got "${method}" at index ${callIndex - 1}`
+          );
+        }
+        return entry.result;
+      };
+
+      const result = await checkEnvelope(rec.signedEnvelopeXdr, {
+        rpcUrl: "http://replay.invalid",
+        networkPassphrase: rec.networkPassphrase,
+        rpcCallOverride: replayRpc,
+      });
+
+      // Compare finding codes (order and content must match).
+      const replayedCodes = result.findings.map((f) => f.code);
+      const storedCodes = rec.checkOutput.findings.map((f) => f.code);
+      assert.deepEqual(
+        replayedCodes,
+        storedCodes,
+        `record ${rec.id}: replayed findings [${replayedCodes.join(",")}] ≠ stored [${storedCodes.join(",")}]`
+      );
+    });
+  }
+
+  it("every prediction in check-run.json is 'right'", () => {
+    for (const rec of checkRunRecords) {
+      assert.equal(
+        rec.prediction,
+        "right",
+        `record ${rec.id}: prediction="${rec.prediction}" — ${rec.predictionReason}`
+      );
+    }
+  });
+});
+

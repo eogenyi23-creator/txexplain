@@ -37,6 +37,7 @@
     "update-golden": "node dist/scripts/update-golden.js",
     "examples": "node dist/scripts/run-examples.js",
     "live": "node dist/scripts/live/run-live.js",
+    "live:check": "node dist/scripts/live/run-check.js",
     "verify-evidence": "node dist/scripts/live/verify-evidence.js"
   },
   "keywords": [
