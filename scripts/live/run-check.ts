@@ -127,6 +127,8 @@ interface CheckRecord {
     status: string;
     resultXdr: string | null;
     errorResultXdr: string | null;
+    /** Decoded transaction result code when status is REJECTED_AT_SUBMISSION. */
+    errorResultCode: string | null;
     diagnosticEventsXdr: string[] | null;
     getTransactionRaw: unknown;
   };
@@ -212,8 +214,20 @@ async function runScenario(opts: {
   const send = await sendTransaction(signedXdr);
   console.log(`  send status: ${send.status} hash=${send.hash ?? "none"}`);
 
+  // A submission the network refuses outright (sendTransaction returns ERROR
+  // with an errorResultXdr, e.g. txBadSeq or txTooLate) never reaches a
+  // ledger. Decode the result and record REJECTED_AT_SUBMISSION instead of
+  // polling getTransaction until it times out.
+  const rejectedAtSubmission =
+    send.status === "ERROR" && typeof send.errorResultXdr === "string";
+  let submissionResultCode: string | null = null;
+  if (rejectedAtSubmission) {
+    submissionResultCode = decodeResultXdr(send.errorResultXdr!).transactionCode.code;
+    console.log(`  rejected at submission (${submissionResultCode})`);
+  }
+
   let final = null as Awaited<ReturnType<typeof waitForFinalTransaction>> | null;
-  if (send.hash) {
+  if (send.hash && !rejectedAtSubmission) {
     final = await waitForFinalTransaction(send.hash);
     console.log(`  final status: ${final.status} ledger=${final.ledger ?? "none"}`);
   }
@@ -235,14 +249,16 @@ async function runScenario(opts: {
   } else if (checkFiredExpected) {
     // Check fired the right code — was the network outcome consistent?
     const networkStatus = final?.status ?? send.status;
-    if (networkStatus === "FAILED" || send.status === "ERROR") {
+    if (rejectedAtSubmission) {
+      prediction = "right";
+      predictionReason = `check fired ${expectedFinding} and network rejected the transaction at submission (${submissionResultCode})`;
+    } else if (networkStatus === "FAILED") {
       prediction = "right";
       predictionReason = `check fired ${expectedFinding} and network confirmed the failure`;
     } else if (networkStatus === "SUCCESS") {
       prediction = "partial";
       predictionReason = `check fired ${expectedFinding} but network accepted the transaction (false positive)`;
     } else {
-      // Rejected pre-ledger (e.g. txTooLate, txBadSeq)
       prediction = "right";
       predictionReason = `check fired ${expectedFinding} and network rejected the transaction`;
     }
@@ -265,9 +281,10 @@ async function runScenario(opts: {
     checkOutput,
     rpcLog,
     networkResponse: {
-      status: final?.status ?? send.status,
+      status: rejectedAtSubmission ? "REJECTED_AT_SUBMISSION" : final?.status ?? send.status,
       resultXdr: final?.resultXdr ?? null,
       errorResultXdr: final?.errorResultXdr ?? send.errorResultXdr ?? null,
+      errorResultCode: submissionResultCode,
       diagnosticEventsXdr: final?.diagnosticEventsXdr ?? send.diagnosticEventsXdr ?? null,
       getTransactionRaw: final?.raw ?? null,
     },
@@ -595,6 +612,9 @@ function writeDocs(): void {
     "Each row shows whether `checkEnvelope` fired the expected finding before submission,",
     "what the network returned, and whether the prediction was right.",
     "",
+    "A submission the network refuses outright is recorded as",
+    "`REJECTED_AT_SUBMISSION` with the decoded result code; it never reached a ledger.",
+    "",
     "| ID | Expected finding | Check fired | Network outcome | Prediction | Notes |",
     "|----|-----------------|-------------|----------------|------------|-------|",
   ];
@@ -606,7 +626,9 @@ function writeDocs(): void {
         ? firedCodes.length === 0
         : firedCodes.includes(r.expectedFinding);
     const checkCell = checkFiredExpected ? "yes ✓" : `no ✗ (got: ${firedCodes.join(", ") || "none"})`;
-    const networkCell = r.networkResponse.status;
+    const networkCell = r.networkResponse.errorResultCode
+      ? `${r.networkResponse.status} (${r.networkResponse.errorResultCode})`
+      : r.networkResponse.status;
     const predCell = r.prediction === "right" ? "right ✓" : r.prediction === "wrong" ? "wrong ✗" : "partial ~";
     lines.push(
       `| ${r.id} | \`${r.expectedFinding}\` | ${checkCell} | ${networkCell} | ${predCell} | ${r.predictionReason} |`
@@ -621,7 +643,9 @@ function writeDocs(): void {
     lines.push("");
     lines.push(`- **Expected finding:** \`${r.expectedFinding}\``);
     lines.push(`- **Check output:** ${r.checkOutput.findings.length} finding(s): ${r.checkOutput.findings.map((f: CheckFinding) => `\`${f.code}\` (${f.severity})`).join(", ") || "none"}`);
-    lines.push(`- **Network status:** ${r.networkResponse.status}`);
+    lines.push(
+      `- **Network status:** ${r.networkResponse.errorResultCode ? `${r.networkResponse.status} (${r.networkResponse.errorResultCode})` : r.networkResponse.status}`
+    );
     if (r.txHash) lines.push(`- **Hash:** \`${r.txHash}\``);
     if (r.ledger) lines.push(`- **Ledger:** ${r.ledger}`);
     lines.push(`- **Prediction:** ${r.prediction} — ${r.predictionReason}`);
