@@ -76,9 +76,11 @@ The error response (simulation failure, scenario 10) returned only `error` (a st
 
 ## What did not match
 
-All 19 records have `matches_reality: "yes". Two scenarios produced unexpected outcomes during development that led to code fixes (see below). In scenarios 6 to 9 and 11, the "before" explanation describes the transaction correctly but cannot know it will fail, because the envelope alone does not contain the account state; the failure is explained after the fact. Item B below adds a pre-send check for the cases that can be detected.
+All 19 records have `matches_reality: "yes"`. Two scenarios produced unexpected outcomes during development that led to code fixes (see below).
 
-Scenario 11 depends on setup payments that drained the source account (they sit between the ledgers of scenarios 8 and 11). They are not recorded in the original evidence run.
+For scenarios 6 to 9 and 11, the "before" explanation describes the transaction correctly but cannot know it will fail, because the envelope alone does not contain account state — balance, sequence number, and trustline entries are not embedded in the XDR. The failure is explained after the fact from the result XDR. The `check` command (documented in [`docs/checks.md`](checks.md)) covers the cases that can be detected from account state before submission: bad sequence, insufficient balance, missing trustline, missing destination, and expired time bounds.
+
+Scenario 11 depends on a series of setup payments that drained the source account A from its funded balance down to ~1.5 XLM. Those drain transactions sit between the ledgers of scenarios 8 and 11 and are not recorded in the original evidence run. A future run of the script will record each drain payment as a record with `kind: "setup"` so the gap in the ledger sequence is accounted for.
 
 ---
 
