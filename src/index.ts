@@ -4,7 +4,6 @@
 
 export { explainEnvelope } from "./explain-envelope.js";
 export { previewInvoke } from "./preview-invoke.js";
-export { checkEnvelope } from "./check.js";
 export { explainFailure, decodeResultXdr, parseContractError } from "./explain-failure.js";
 export {
   checkEnvelope,
@@ -23,9 +22,6 @@ export type {
   PreviewError,
   FailureResult,
   FailureEntry,
-  CheckResult,
-  CheckFinding,
-  CheckOptions,
   ExplainOptions,
   PreviewOptions,
   FailureOptions,
