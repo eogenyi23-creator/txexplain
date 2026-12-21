@@ -1,5 +1,45 @@
 # Changelog
 
+## 2026-12-21 — finish check and polish
+
+### Fixed
+
+- `docs/testnet-run.md` table: record 1d still showed the old faucet hash
+  (`2857294b68e3860b1cfc`). The corresponding `evidence/run.json` record already
+  had `txHash: null`; the markdown table now says "no hash stored (faucet tx)"
+  to match.
+
+- `evidence/check-run.json` rpcLog entries for `getLatestLedger` previously
+  stored `headerXdr` and `metadataXdr` fields, which are large XDR blobs that
+  produce false-positive matches for the secret-key scan regex. Those fields are
+  now stripped before storage. The stripped `closeTime` and `sequence` fields
+  are sufficient for the offline replay. The existing evidence was cleaned
+  retroactively; `run-check.ts` now strips them on every new run.
+
+### Added
+
+- `test/evidence.test.ts` — offline replay of `evidence/check-run.json`:
+  18 new tests (hash re-derivation for all 8 records, `checkEnvelope` re-run
+  from stored rpcLog with findings comparison, secret-key scan, all-predictions-
+  are-right check). Test count: 286 → 304.
+
+- `docs/walkthrough.md` — five-minute try-it using `examples/` and stored
+  evidence only. Every command output is real output from the built CLI on this
+  commit.
+
+- `README.md`:
+  - Replaced `<repository-url>` placeholder with the real clone URL
+    (`https://github.com/eogenyi23-creator/txexplain`).
+  - Added `checkEnvelope` to the library API example.
+  - Added links to `docs/checks.md`, `docs/check-run.md`, `docs/how-it-works.md`,
+    and `docs/walkthrough.md`.
+
+- `docs/claims-audit.md`: 11 new rows (55–65) for new statements introduced in
+  this commit. Test count updated to 304.
+
+- `docs/testing.md`: updated check.test.ts and evidence.test.ts descriptions to
+  reflect the severity table test and the check-run.json replay suite.
+
 ## 2026-12-21 — fix broken main: check module type errors and test failures
 
 ### Fixed
