@@ -111,7 +111,7 @@
     "explanationBefore": {
       "envelope": {
         "network": "Test SDF Network ; September 2015",
-        "source": "GBWF…YWRH",
+        "source": "GBWF\u2026YWRH",
         "fee": "200 stroops",
         "memo": "none",
         "timeBounds": {
@@ -121,7 +121,7 @@
         "operations": [
           {
             "kind": "payment",
-            "sentence": "Pay 1.5 XLM to GBLH…EOH3.",
+            "sentence": "Pay 1.5 XLM to GBLH\u2026EOH3.",
             "details": {
               "destination": "GBLHYLGDBUPXMANWONBSE4YMCYOMXT5JLKPHMFEQP3DVXUSBA54OEOH3",
               "asset": "XLM",
@@ -171,7 +171,7 @@
     "explanationBefore": {
       "envelope": {
         "network": "Test SDF Network ; September 2015",
-        "source": "GBLH…EOH3",
+        "source": "GBLH\u2026EOH3",
         "fee": "200 stroops",
         "memo": "none",
         "timeBounds": {
@@ -181,9 +181,9 @@
         "operations": [
           {
             "kind": "changeTrust",
-            "sentence": "Add or update trustline for LIVE:GBFX…R7SA with a limit of 1000.",
+            "sentence": "Add or update trustline for LIVE:GBFX\u2026R7SA with a limit of 1000.",
             "details": {
-              "asset": "LIVE:GBFX…R7SA",
+              "asset": "LIVE:GBFX\u2026R7SA",
               "limit": "1000"
             },
             "flags": []
@@ -230,7 +230,7 @@
     "explanationBefore": {
       "envelope": {
         "network": "Test SDF Network ; September 2015",
-        "source": "GBFX…R7SA",
+        "source": "GBFX\u2026R7SA",
         "fee": "200 stroops",
         "memo": "none",
         "timeBounds": {
@@ -240,10 +240,10 @@
         "operations": [
           {
             "kind": "payment",
-            "sentence": "Pay 25 LIVE:GBFX…R7SA to GBLH…EOH3.",
+            "sentence": "Pay 25 LIVE:GBFX\u2026R7SA to GBLH\u2026EOH3.",
             "details": {
               "destination": "GBLHYLGDBUPXMANWONBSE4YMCYOMXT5JLKPHMFEQP3DVXUSBA54OEOH3",
-              "asset": "LIVE:GBFX…R7SA",
+              "asset": "LIVE:GBFX\u2026R7SA",
               "amount": "25"
             },
             "flags": []
@@ -290,7 +290,7 @@
     "explanationBefore": {
       "envelope": {
         "network": "Test SDF Network ; September 2015",
-        "source": "GBLH…EOH3",
+        "source": "GBLH\u2026EOH3",
         "fee": "200 stroops",
         "memo": "none",
         "timeBounds": {
@@ -300,10 +300,10 @@
         "operations": [
           {
             "kind": "payment",
-            "sentence": "Pay 10 LIVE:GBFX…R7SA to GBFX…R7SA.",
+            "sentence": "Pay 10 LIVE:GBFX\u2026R7SA to GBFX\u2026R7SA.",
             "details": {
               "destination": "GBFX5GZKV4ZPL6XOJ33PKVFTXQPOG4OTT4IVXHPIWMB6NYBMCY44R7SA",
-              "asset": "LIVE:GBFX…R7SA",
+              "asset": "LIVE:GBFX\u2026R7SA",
               "amount": "10"
             },
             "flags": []
@@ -350,7 +350,7 @@
     "explanationBefore": {
       "envelope": {
         "network": "Test SDF Network ; September 2015",
-        "source": "GDXZ…USP6",
+        "source": "GDXZ\u2026USP6",
         "fee": "200 stroops",
         "memo": "none",
         "timeBounds": {
@@ -360,10 +360,10 @@
         "operations": [
           {
             "kind": "setOptions",
-            "sentence": "Set options: add/update signer GCC5…FHWX with weight 1.",
+            "sentence": "Set options: add/update signer GCC5\u2026FHWX with weight 1.",
             "details": {
               "signer": {
-                "key": "GCC5…FHWX",
+                "key": "GCC5\u2026FHWX",
                 "weight": 1
               }
             },
@@ -371,7 +371,7 @@
               {
                 "code": "SET_SIGNER_OR_THRESHOLD",
                 "severity": "danger",
-                "message": "This operation changes signers, master weight, or signing thresholds — it alters who controls the account."
+                "message": "This operation changes signers, master weight, or signing thresholds \u2014 it alters who controls the account."
               }
             ]
           }
@@ -417,7 +417,7 @@
     "explanationBefore": {
       "envelope": {
         "network": "Test SDF Network ; September 2015",
-        "source": "GDXZ…USP6",
+        "source": "GDXZ\u2026USP6",
         "fee": "200 stroops",
         "memo": "none",
         "timeBounds": {
@@ -427,10 +427,10 @@
         "operations": [
           {
             "kind": "setOptions",
-            "sentence": "Set options: remove signer GCC5…FHWX.",
+            "sentence": "Set options: remove signer GCC5\u2026FHWX.",
             "details": {
               "signer": {
-                "key": "GCC5…FHWX",
+                "key": "GCC5\u2026FHWX",
                 "weight": 0
               }
             },
@@ -438,7 +438,7 @@
               {
                 "code": "SET_SIGNER_OR_THRESHOLD",
                 "severity": "danger",
-                "message": "This operation changes signers, master weight, or signing thresholds — it alters who controls the account."
+                "message": "This operation changes signers, master weight, or signing thresholds \u2014 it alters who controls the account."
               }
             ]
           }
@@ -484,7 +484,7 @@
     "explanationBefore": {
       "envelope": {
         "network": "Test SDF Network ; September 2015",
-        "source": "GDXZ…USP6",
+        "source": "GDXZ\u2026USP6",
         "fee": "200 stroops",
         "memo": "none",
         "timeBounds": {
@@ -494,7 +494,7 @@
         "operations": [
           {
             "kind": "accountMerge",
-            "sentence": "Merge this account into GBWF…YWRH, sending all funds and closing the account.",
+            "sentence": "Merge this account into GBWF\u2026YWRH, sending all funds and closing the account.",
             "details": {
               "destination": "GBWFAHFHMU2GIN57MEX65S4KA6TS5CU2INFX2GMEPHLHIZXXTKXLYWRH"
             },
@@ -572,7 +572,7 @@
     "explanationBefore": {
       "envelope": {
         "network": "Test SDF Network ; September 2015",
-        "source": "GBWF…YWRH",
+        "source": "GBWF\u2026YWRH",
         "fee": "300000 stroops",
         "memo": "none",
         "timeBounds": {
@@ -582,7 +582,7 @@
         "operations": [
           {
             "kind": "invokeHostFunction",
-            "sentence": "Call function \"transfer\" on contract CDLZ…CYSC.",
+            "sentence": "Call function \"transfer\" on contract CDLZ\u2026CYSC.",
             "details": {
               "contractAddress": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
               "functionName": "transfer",
@@ -613,11 +613,11 @@
         "args": [
           {
             "type": "scvAddress",
-            "value": "GBWF…YWRH"
+            "value": "GBWF\u2026YWRH"
           },
           {
             "type": "scvAddress",
-            "value": "GBLH…EOH3"
+            "value": "GBLH\u2026EOH3"
           },
           {
             "type": "scvI128",
@@ -629,8 +629,8 @@
             "address": "source account",
             "function": "transfer",
             "args": [
-              "GBWF…YWRH",
-              "GBLH…EOH3",
+              "GBWF\u2026YWRH",
+              "GBLH\u2026EOH3",
               "5000000"
             ],
             "hasSubInvocations": false,
@@ -653,25 +653,25 @@
               "transfer"
             ],
             "data": [
-              "GBWF…YWRH",
-              "GBLH…EOH3",
+              "GBWF\u2026YWRH",
+              "GBLH\u2026EOH3",
               "5000000"
             ]
           },
           {
             "type": "contract",
-            "contractId": "CDLZ…CYSC",
+            "contractId": "CDLZ\u2026CYSC",
             "topics": [
               "transfer",
-              "GBWF…YWRH",
-              "GBLH…EOH3",
+              "GBWF\u2026YWRH",
+              "GBLH\u2026EOH3",
               "native"
             ],
             "data": "5000000"
           },
           {
             "type": "diagnostic",
-            "contractId": "CDLZ…CYSC",
+            "contractId": "CDLZ\u2026CYSC",
             "topics": [
               "fn_return",
               "transfer"
@@ -719,7 +719,7 @@
     "explanationBefore": {
       "envelope": {
         "network": "Test SDF Network ; September 2015",
-        "source": "GBWF…YWRH",
+        "source": "GBWF\u2026YWRH",
         "fee": "200 stroops",
         "memo": "none",
         "timeBounds": {
@@ -729,7 +729,7 @@
         "operations": [
           {
             "kind": "payment",
-            "sentence": "Pay 0.1 XLM to GBLH…EOH3.",
+            "sentence": "Pay 0.1 XLM to GBLH\u2026EOH3.",
             "details": {
               "destination": "GBLHYLGDBUPXMANWONBSE4YMCYOMXT5JLKPHMFEQP3DVXUSBA54OEOH3",
               "asset": "XLM",
@@ -773,7 +773,7 @@
     "explanationBefore": {
       "envelope": {
         "network": "Test SDF Network ; September 2015",
-        "source": "GBWF…YWRH",
+        "source": "GBWF\u2026YWRH",
         "fee": "200 stroops",
         "memo": "none",
         "timeBounds": {
@@ -783,7 +783,7 @@
         "operations": [
           {
             "kind": "payment",
-            "sentence": "Pay 999999999 XLM to GBLH…EOH3.",
+            "sentence": "Pay 999999999 XLM to GBLH\u2026EOH3.",
             "details": {
               "destination": "GBLHYLGDBUPXMANWONBSE4YMCYOMXT5JLKPHMFEQP3DVXUSBA54OEOH3",
               "asset": "XLM",
@@ -833,7 +833,7 @@
     "explanationBefore": {
       "envelope": {
         "network": "Test SDF Network ; September 2015",
-        "source": "GBFX…R7SA",
+        "source": "GBFX\u2026R7SA",
         "fee": "200 stroops",
         "memo": "none",
         "timeBounds": {
@@ -843,10 +843,10 @@
         "operations": [
           {
             "kind": "payment",
-            "sentence": "Pay 5 LIVE:GBFX…R7SA to GCPK…6MOC.",
+            "sentence": "Pay 5 LIVE:GBFX\u2026R7SA to GCPK\u20266MOC.",
             "details": {
               "destination": "GCPKT4A3HORUCGAW4UA6PPWULFC4VNNSEH53JCEMATXOMD3H44VC6MOC",
-              "asset": "LIVE:GBFX…R7SA",
+              "asset": "LIVE:GBFX\u2026R7SA",
               "amount": "5"
             },
             "flags": []
@@ -893,7 +893,7 @@
     "explanationBefore": {
       "envelope": {
         "network": "Test SDF Network ; September 2015",
-        "source": "GBWF…YWRH",
+        "source": "GBWF\u2026YWRH",
         "fee": "200 stroops",
         "memo": "none",
         "timeBounds": {
@@ -903,7 +903,7 @@
         "operations": [
           {
             "kind": "payment",
-            "sentence": "Pay 0.1 XLM to GBLH…EOH3.",
+            "sentence": "Pay 0.1 XLM to GBLH\u2026EOH3.",
             "details": {
               "destination": "GBLHYLGDBUPXMANWONBSE4YMCYOMXT5JLKPHMFEQP3DVXUSBA54OEOH3",
               "asset": "XLM",
@@ -946,7 +946,7 @@
     "explanationBefore": {
       "envelope": {
         "network": "Test SDF Network ; September 2015",
-        "source": "GBWF…YWRH",
+        "source": "GBWF\u2026YWRH",
         "fee": "300000 stroops",
         "memo": "none",
         "timeBounds": {
@@ -956,7 +956,7 @@
         "operations": [
           {
             "kind": "invokeHostFunction",
-            "sentence": "Call function \"transfer\" on contract CDLZ…CYSC.",
+            "sentence": "Call function \"transfer\" on contract CDLZ\u2026CYSC.",
             "details": {
               "contractAddress": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
               "functionName": "transfer",
@@ -1031,7 +1031,7 @@
     "explanationBefore": {
       "envelope": {
         "network": "Test SDF Network ; September 2015",
-        "source": "GBWF…YWRH",
+        "source": "GBWF\u2026YWRH",
         "fee": "300000 stroops",
         "memo": "none",
         "timeBounds": {
@@ -1041,7 +1041,7 @@
         "operations": [
           {
             "kind": "invokeHostFunction",
-            "sentence": "Call function \"transfer\" on contract CDLZ…CYSC.",
+            "sentence": "Call function \"transfer\" on contract CDLZ\u2026CYSC.",
             "details": {
               "contractAddress": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
               "functionName": "transfer",
@@ -1072,11 +1072,11 @@
         "args": [
           {
             "type": "scvAddress",
-            "value": "GBWF…YWRH"
+            "value": "GBWF\u2026YWRH"
           },
           {
             "type": "scvAddress",
-            "value": "GBLH…EOH3"
+            "value": "GBLH\u2026EOH3"
           },
           {
             "type": "scvI128",
@@ -1088,8 +1088,8 @@
             "address": "source account",
             "function": "transfer",
             "args": [
-              "GBWF…YWRH",
-              "GBLH…EOH3",
+              "GBWF\u2026YWRH",
+              "GBLH\u2026EOH3",
               "5000000"
             ],
             "hasSubInvocations": false,
@@ -1112,25 +1112,25 @@
               "transfer"
             ],
             "data": [
-              "GBWF…YWRH",
-              "GBLH…EOH3",
+              "GBWF\u2026YWRH",
+              "GBLH\u2026EOH3",
               "5000000"
             ]
           },
           {
             "type": "contract",
-            "contractId": "CDLZ…CYSC",
+            "contractId": "CDLZ\u2026CYSC",
             "topics": [
               "transfer",
-              "GBWF…YWRH",
-              "GBLH…EOH3",
+              "GBWF\u2026YWRH",
+              "GBLH\u2026EOH3",
               "native"
             ],
             "data": "5000000"
           },
           {
             "type": "diagnostic",
-            "contractId": "CDLZ…CYSC",
+            "contractId": "CDLZ\u2026CYSC",
             "topics": [
               "fn_return",
               "transfer"

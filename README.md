@@ -97,9 +97,9 @@ runs; recorded, fully deterministic CLI transcripts live in
 ```
 txexplain tx <xdr> [--network testnet|public|<passphrase>] [--json]
 txexplain preview <xdr> --rpc <url> [--network ...] [--json]
-txexplain check <xdr> --rpc <url> [--network ...] [--json]
-txexplain hash <txhash> --rpc <url> [--json]
 txexplain result <resultXdr> [--json]
+txexplain check <xdr> --rpc <url> [--network ...] [--json]
+txexplain hash <txhash> --rpc <url> [--json] --rpc <url> [--json]
 ```
 
 Pass `-` as the XDR argument to read from stdin.

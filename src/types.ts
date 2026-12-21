@@ -140,5 +140,23 @@ export type RpcCallFn = (
   params: unknown
 ) => Promise<unknown>;
 
-// Check types live in src/check.ts next to the check implementation; they are
-// re-exported from the package root (src/index.ts).
+// Check types
+
+export interface CheckFinding {
+  code: string;
+  severity: "info" | "warn" | "danger";
+  sentence: string;
+  detail: Record<string, unknown>;
+}
+
+export interface CheckOptions {
+  rpcUrl: string;
+  networkPassphrase: string;
+  rpcCallOverride?: RpcCallFn;
+  baseFeeStroops?: number;
+  baseReserveStroops?: number;
+}
+
+export interface CheckResult {
+  findings: CheckFinding[];
+}
