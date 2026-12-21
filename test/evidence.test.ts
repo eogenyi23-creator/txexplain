@@ -24,11 +24,11 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { TransactionBuilder, Networks } from "@stellar/stellar-sdk";
+import { TransactionBuilder, Networks, Keypair, xdr } from "@stellar/stellar-sdk";
 import { explainEnvelope } from "../src/explain-envelope.js";
 import { decodeResultXdr } from "../src/explain-failure.js";
 import { previewInvoke } from "../src/preview-invoke.js";
-import { checkEnvelope } from "../src/check.js";
+import { checkEnvelope, DEFAULT_BASE_RESERVE_STROOPS } from "../src/check.js";
 import type { CheckFinding } from "../src/check.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -528,5 +528,299 @@ describe("evidence/check-run.json — submission rejections", () => {
       );
     });
   }
+});
+
+// ---- check-run.json descriptions vs stored rpcLog state ----------------------
+// Every number a scenario description mentions (payment amounts, trustline and
+// spendable balances, the sequence gap, the expired maxTime) is re-derived
+// offline from the record's own stored rpcLog ledger entries and envelope, and
+// must match what the description claims.
+
+const STROOPS_PER_UNIT = 10_000_000n;
+const LIVE_FEE_STROOPS = 200n;
+
+function unitsToStroops(units: string): bigint {
+  const parts = units.split(".");
+  const whole = parts[0] ?? "0";
+  const frac = parts[1] ?? "";
+  return (
+    BigInt(whole) * STROOPS_PER_UNIT +
+    BigInt((frac + "0000000").slice(0, 7))
+  );
+}
+
+function rawAccountKey(pub: string): string {
+  return Buffer.from(Keypair.fromPublicKey(pub).rawPublicKey()).toString("base64");
+}
+
+interface StoredAccount {
+  sequence: string;
+  balanceStroops: bigint;
+  subEntries: number;
+}
+
+interface StoredState {
+  closeTime: bigint | null;
+  accounts: Map<string, StoredAccount>;
+  /** key: `${rawAccountKey}|${assetCode}` → trustline balance in stroops */
+  trustlines: Map<string, bigint>;
+}
+
+function trustlineAssetCode(tl: { asset: () => unknown }): string {
+  const asset = tl.asset() as {
+    switch: () => { name: string };
+    alphaNum4?: () => { assetCode: () => Uint8Array | Buffer | null };
+    alphaNum12?: () => { assetCode: () => Uint8Array | Buffer | null };
+  };
+  const arm = asset.switch().name;
+  if (!/Alphanum/.test(arm)) return "native";
+  const value =
+    typeof asset.alphaNum4 === "function"
+      ? asset.alphaNum4()
+      : asset.alphaNum12
+        ? asset.alphaNum12()
+        : undefined;
+  const bytes = value?.assetCode();
+  if (!bytes) return "unknown";
+  return Buffer.from(bytes).toString("utf8").replace(/\0+$/, "");
+}
+
+function decodeStoredState(rec: CheckRunRecord): StoredState {
+  const state: StoredState = {
+    closeTime: null,
+    accounts: new Map(),
+    trustlines: new Map(),
+  };
+  for (const entry of rec.rpcLog ?? []) {
+    const result = entry.result as
+      | { closeTime?: string }
+      | { entries?: { xdr?: string; data?: string }[] }
+      | null;
+    if (entry.method === "getLatestLedger" && result) {
+      const closeTime = (result as { closeTime?: string }).closeTime;
+      if (typeof closeTime === "string") state.closeTime = BigInt(closeTime);
+    }
+    if (entry.method !== "getLedgerEntries") continue;
+    for (const ent of ((result as { entries?: { xdr?: string; data?: string }[] }).entries ?? [])) {
+      const payload = ent.xdr ?? ent.data;
+      if (typeof payload !== "string") continue;
+      const data = xdr.LedgerEntryData.fromXDR(payload, "base64");
+      const arm = data.switch().name;
+      if (arm === "account") {
+        const a = data.account();
+        state.accounts.set(
+          Buffer.from(a.accountId().ed25519()).toString("base64"),
+          {
+            sequence: a.seqNum().toString(),
+            balanceStroops: BigInt(a.balance().toString()),
+            subEntries: Number(a.numSubEntries()),
+          }
+        );
+      } else if (arm === "trustline") {
+        const tl = data.trustLine();
+        state.trustlines.set(
+          `${Buffer.from(tl.accountId().ed25519()).toString("base64")}|${trustlineAssetCode(tl)}`,
+          BigInt(tl.balance().toString())
+        );
+      }
+    }
+  }
+  return state;
+}
+
+function storedSpendable(state: StoredState, pub: string): bigint {
+  const acct = state.accounts.get(rawAccountKey(pub));
+  assert.ok(acct, `no stored account entry for source ${pub}`);
+  const minimumBalance =
+    BigInt(DEFAULT_BASE_RESERVE_STROOPS) * (2n + BigInt(acct.subEntries));
+  return acct.balanceStroops - minimumBalance - LIVE_FEE_STROOPS;
+}
+
+interface StoredPayment {
+  destination: string;
+  assetCode: string; // "XLM" for native, otherwise the asset code
+  amountStroops: bigint;
+}
+
+function classicTxOf(rec: CheckRunRecord): {
+  source: string;
+  sequence: string;
+  timeBounds?: { maxTime: string };
+} {
+  return TransactionBuilder.fromXDR(
+    rec.signedEnvelopeXdr,
+    Networks.TESTNET
+  ) as unknown as {
+    source: string;
+    sequence: string;
+    timeBounds?: { maxTime: string };
+  };
+}
+
+function storedPayments(rec: CheckRunRecord): StoredPayment[] {
+  const tx = TransactionBuilder.fromXDR(rec.signedEnvelopeXdr, Networks.TESTNET);
+  return tx.operations
+    .filter((op) => (op.type as string) === "payment")
+    .map((op) => {
+      const payment = op as unknown as {
+        destination: string;
+        asset: { code?: string; issuer?: string } | null;
+        amount: string;
+      };
+      const assetCode = payment.asset?.issuer ? (payment.asset.code as string) : "XLM";
+      return {
+        destination: payment.destination,
+        assetCode,
+        amountStroops: unitsToStroops(payment.amount),
+      };
+    });
+}
+
+describe("evidence/check-run.json — descriptions match the stored rpcLog state", () => {
+  const paymentsByRecord = new Map(
+    checkRunRecords.map((rec) => [rec.id, storedPayments(rec)])
+  );
+
+  function sourceOf(rec: CheckRunRecord): string {
+    return classicTxOf(rec).source;
+  }
+
+  for (const rec of checkRunRecords) {
+    it(`record ${rec.id}: description numbers match decoded rpcLog state`, () => {
+      const state = decodeStoredState(rec);
+      const tx = classicTxOf(rec);
+      const payments = paymentsByRecord.get(rec.id) ?? [];
+      const source = tx.source;
+      const sourceKey = rawAccountKey(source);
+      const desc = rec.description;
+
+      // Every "payment of N <unit>" must equal a payment operation amount.
+      const paymentMatches = [
+        ...desc.matchAll(/payment of ([\d.]+) (CHKT|XLM)/g),
+      ];
+      for (const m of paymentMatches) {
+        const claimedAmount = m[1] ?? "";
+        const claimedUnit = m[2] ?? "";
+        const op = payments.find((p) => p.assetCode === claimedUnit);
+        assert.ok(
+          op,
+          `record ${rec.id}: description mentions a payment of ${claimedUnit} but the envelope has no such payment operation`
+        );
+        assert.equal(
+          unitsToStroops(claimedAmount).toString(),
+          op!.amountStroops.toString(),
+          `record ${rec.id}: description says payment of ${claimedAmount} ${claimedUnit} but the envelope pays ${op!.amountStroops} stroops`
+        );
+      }
+
+      // Every "balance of N <unit>" must equal the stored ledger state.
+      const balanceMatches = [
+        ...desc.matchAll(/balance of ([\d.]+) (CHKT|XLM)/g),
+      ];
+      for (const m of balanceMatches) {
+        const claimedAmount = m[1] ?? "";
+        const claimedUnit = m[2] ?? "";
+        const expected =
+          claimedUnit === "CHKT"
+            ? state.trustlines.get(`${sourceKey}|CHKT`)
+            : storedSpendable(state, source);
+        assert.ok(
+          expected !== undefined,
+          `record ${rec.id}: no stored ${claimedUnit === "CHKT" ? "CHKT trustline" : "account"} state for the source`
+        );
+        assert.equal(
+          unitsToStroops(claimedAmount).toString(),
+          expected!.toString(),
+          `record ${rec.id}: description says balance of ${claimedAmount} ${claimedUnit} but the stored rpcLog state says ${expected} stroops`
+        );
+      }
+
+      // Sequence gap: "currentSeq + N" must equal tx.sequence - stored sequence.
+      const gapMatch = desc.match(/currentSeq \+ (\d+)/);
+      if (gapMatch) {
+        const acct = state.accounts.get(sourceKey);
+        assert.ok(acct, `record ${rec.id}: no stored account entry for the source`);
+        const gap = BigInt(tx.sequence) - BigInt(acct!.sequence);
+        const claimedGap = gapMatch[1] ?? "";
+        assert.equal(
+          gap.toString(),
+          claimedGap,
+          `record ${rec.id}: description says currentSeq + ${claimedGap} but the stored sequence gap is ${gap}`
+        );
+      }
+
+      // Expired time bound: the ISO timestamp and the 60s offset must both
+      // match the stored latest-ledger close time and the envelope's maxTime.
+      const timeMatch = desc.match(/set to (\S+?) \(60s before latest ledger close\)/);
+      if (timeMatch) {
+        const claimedTimestamp = timeMatch[1] ?? "";
+        assert.ok(state.closeTime !== null, `record ${rec.id}: no stored closeTime`);
+        const maxTime = BigInt(tx.timeBounds?.maxTime ?? "-1");
+        assert.equal(
+          maxTime.toString(),
+          (state.closeTime! - 60n).toString(),
+          `record ${rec.id}: envelope maxTime ${maxTime} ≠ stored closeTime - 60 (${state.closeTime! - 60n})`
+        );
+        assert.equal(
+          new Date(Number(maxTime) * 1000).toISOString(),
+          claimedTimestamp,
+          `record ${rec.id}: description timestamp ${claimedTimestamp} does not match maxTime ${maxTime}`
+        );
+      }
+    });
+  }
+
+  it("scenario premises hold against the stored rpcLog state", () => {
+    for (const rec of checkRunRecords) {
+      const state = decodeStoredState(rec);
+      const source = sourceOf(rec);
+      const sourceKey = rawAccountKey(source);
+      const payments = paymentsByRecord.get(rec.id) ?? [];
+
+      if (rec.expectedFinding === "LIKELY_UNDERFUNDED_NATIVE") {
+        const spendable = storedSpendable(state, source);
+        const native = payments.find((p) => p.assetCode === "XLM");
+        assert.ok(native, `record ${rec.id}: no native payment operation`);
+        assert.ok(
+          native!.amountStroops > spendable,
+          `record ${rec.id}: native payment ${native!.amountStroops} stroops does not exceed stored spendable ${spendable} stroops`
+        );
+      }
+
+      if (rec.expectedFinding === "LIKELY_UNDERFUNDED_ASSET") {
+        const balance = state.trustlines.get(`${sourceKey}|CHKT`);
+        const asset = payments.find((p) => p.assetCode === "CHKT");
+        assert.ok(balance !== undefined, `record ${rec.id}: no stored CHKT trustline for the source`);
+        assert.ok(asset, `record ${rec.id}: no CHKT payment operation`);
+        assert.ok(
+          asset!.amountStroops > balance!,
+          `record ${rec.id}: CHKT payment ${asset!.amountStroops} stroops does not exceed stored trustline balance ${balance} stroops`
+        );
+      }
+
+      if (rec.expectedFinding === "LIKELY_NO_DESTINATION") {
+        const dest = payments[0]?.destination;
+        assert.ok(dest, `record ${rec.id}: no payment destination`);
+        assert.ok(
+          !state.accounts.has(rawAccountKey(dest!)),
+          `record ${rec.id}: description says the destination does not exist, but its account entry is present in the rpcLog`
+        );
+      }
+
+      if (rec.expectedFinding === "LIKELY_NO_TRUSTLINE") {
+        const dest = payments[0]?.destination;
+        assert.ok(dest, `record ${rec.id}: no payment destination`);
+        const destKey = rawAccountKey(dest!);
+        assert.ok(
+          state.accounts.has(destKey),
+          `record ${rec.id}: description says the destination exists, but its account entry is absent from the rpcLog`
+        );
+        assert.ok(
+          !state.trustlines.has(`${destKey}|CHKT`),
+          `record ${rec.id}: description says the destination has no CHKT trustline, but a CHKT trustline entry is present`
+        );
+      }
+    }
+  });
 });
 

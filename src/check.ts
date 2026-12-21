@@ -252,13 +252,13 @@ function publicKeyXdr(address: string): xdr.PublicKey {
   );
 }
 
-function accountLedgerKey(address: string): string {
+export function accountLedgerKey(address: string): string {
   return xdr.LedgerKey.account(
     new xdr.LedgerKeyAccount({ accountId: publicKeyXdr(address) })
   ).toXDR("base64");
 }
 
-function trustlineLedgerKey(address: string, asset: Asset): string {
+export function trustlineLedgerKey(address: string, asset: Asset): string {
   return xdr.LedgerKey.trustline(
     new xdr.LedgerKeyTrustLine({
       accountId: publicKeyXdr(address),

@@ -10,6 +10,14 @@ what the network returned, and whether the prediction was right.
 A submission the network refuses outright is recorded as
 `REJECTED_AT_SUBMISSION` with the decoded result code; it never reached a ledger.
 
+Account state note: the SRC, DST and ISS accounts were created in an earlier
+run and are cached in a local key file (`.live-check-keys.json`, gitignored),
+so their balances reflect payments made in earlier runs. Each scenario's
+description states the balances that were read from the ledger in that run;
+the live script derives each failing payment amount from the state it just
+read and refuses to submit when a scenario's premise no longer holds, so the
+descriptions cannot go stale.
+
 | ID | Expected finding | Check fired | Network outcome | Prediction | Notes |
 |----|-----------------|-------------|----------------|------------|-------|
 | chk-1 | `LIKELY_BAD_SEQUENCE` | yes ✓ | REJECTED_AT_SUBMISSION (txBadSeq) | right ✓ | check fired LIKELY_BAD_SEQUENCE and network rejected the transaction at submission (txBadSeq) |
@@ -31,7 +39,7 @@ A submission the network refuses outright is recorded as
 - **Hash:** `5fba18497ebe9110057bf1e2f7804f9bbb15f5523b77bc3d304b31b76d350531`
 - **Prediction:** right — check fired LIKELY_BAD_SEQUENCE and network rejected the transaction at submission (txBadSeq)
 
-### chk-2: Native payment exceeds spendable balance
+### chk-2: Native payment of 9999 XLM exceeds spendable balance of 9995.9998699 XLM
 
 - **Expected finding:** `LIKELY_UNDERFUNDED_NATIVE`
 - **Check output:** 1 finding(s): `LIKELY_UNDERFUNDED_NATIVE` (danger)
@@ -40,7 +48,7 @@ A submission the network refuses outright is recorded as
 - **Ledger:** 6360046
 - **Prediction:** right — check fired LIKELY_UNDERFUNDED_NATIVE and network confirmed the failure
 
-### chk-3: Asset payment of 200 CHKT exceeds source trustline balance of 100 CHKT
+### chk-3: Asset payment of 200 CHKT exceeds source trustline balance of 199 CHKT
 
 - **Expected finding:** `LIKELY_UNDERFUNDED_ASSET`
 - **Check output:** 1 finding(s): `LIKELY_UNDERFUNDED_ASSET` (danger)

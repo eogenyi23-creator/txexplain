@@ -20,7 +20,7 @@ npm test
 | `test/cli.test.ts` | The built CLI run as a child process: exit codes (0, 2, 3, 4), time-bound text ("no start limit"/"no expiry"), severity labels ([INFO]/[WARN]/[DANGER]), `--json` null time bounds and `state: not_final`; uses only a loopback HTTP server started inside the test |
 | `test/check.test.ts` | The pre-send check (`checkEnvelope`) against a fake RPC built in the test: one trigger and one non-trigger test per finding code, issuer special cases (source issuer skips asset-balance checks, destination issuer skips trustline checks), multi-operation warning, fee-bump wrapper handling, lookup failures producing `CHECK_INCOMPLETE`, the overridable base fee, account-entry selling-liability reading, replay of four stored real evidence envelopes (scenarios 2, 6, 8, 9), and a severity table test asserting every code in `CHECK_SEVERITY` matches the documented table in `docs/checks.md` |
 
-| `test/evidence.test.ts` | Evidence replay: loads every record in `evidence/run.json`, replays `explainEnvelope` and `decodeResultXdr` on the stored XDR, asserts outputs match stored before/after explanations, verifies stored hashes via the SDK, scans evidence and simulation files for secret-key patterns; also runs `previewInvoke` against the three real testnet simulation fixtures (`real-testnet-*.json`); also replays every record in `evidence/check-run.json` offline (hash re-derivation, `checkEnvelope` re-run from stored rpcLog, findings comparison, secret-key scan, all-right-predictions check, and decoding of each stored `errorResultXdr` for `REJECTED_AT_SUBMISSION` records against the stored `errorResultCode`). |
+| `test/evidence.test.ts` | Evidence replay: loads every record in `evidence/run.json`, replays `explainEnvelope` and `decodeResultXdr` on the stored XDR, asserts outputs match stored before/after explanations, verifies stored hashes via the SDK, scans evidence and simulation files for secret-key patterns; also runs `previewInvoke` against the three real testnet simulation fixtures (`real-testnet-*.json`); also replays every record in `evidence/check-run.json` offline (hash re-derivation, `checkEnvelope` re-run from stored rpcLog, findings comparison, secret-key scan, all-right-predictions check, decoding of each stored `errorResultXdr` for `REJECTED_AT_SUBMISSION` records against the stored `errorResultCode`, and verification that every number mentioned in a scenario description matches the ledger state decoded from that record's stored rpcLog). |
 
 ## Fixtures
 
@@ -95,7 +95,13 @@ re-derives each stored hash from the signed envelope, re-runs `checkEnvelope`
 against a fake RPC built from the stored `rpcLog`, decodes each stored
 `errorResultXdr` with `decodeResultXdr` and checks the decoded code matches the
 record's `errorResultCode` for submissions the network refused outright
-(`REJECTED_AT_SUBMISSION`), and asserts every stored prediction is "right".
+(`REJECTED_AT_SUBMISSION`), asserts every stored prediction is "right", and —
+for every record — decodes the ledger entries stored in that record's own
+`rpcLog` (account sequence, native balance, trustline balances) and checks that
+every number the scenario description mentions (payment amounts, trustline and
+spendable balances, the sequence gap, the expired maxTime) matches that stored
+state, including the scenario premises (underfunded payments exceed the stored
+balances, destination-existence states).
 
 ### Adding a new evidence scenario
 
