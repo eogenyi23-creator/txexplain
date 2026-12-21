@@ -14,10 +14,10 @@ the snapshot taken before any of them is applied.
 | `LIKELY_UNDERFUNDED_ASSET` | danger | An asset payment exceeds the source's trustline balance (source is not the issuer). | Does not consider selling liabilities, offers, or path payments. The source must be a non-issuer trustline holder. |
 | `LIKELY_NO_TRUSTLINE` | danger | Destination account has no trustline for the asset (destination is not the issuer). | Does not check if the destination is the issuer (in which case no trustline is needed). |
 | `LIKELY_NO_DESTINATION` | danger | Destination account does not exist for a payment (not for create-account). | Does not apply to `createAccount` operations. |
-| `TIME_BOUNDS_EXPIRED` | warn | Against the RPC's latest ledger close time, not the local clock. | Does not check against the local system clock. |
-| `TIME_BOUNDS_NOT_YET_VALID` | warn | Against the RPC's latest ledger close time, not the local clock. | Does not check against the local system clock. |
+| `TIME_BOUNDS_EXPIRED` | danger | The envelope's `maxTime` is non-zero and is at or before the RPC's latest ledger close time. An expired transaction will be rejected by the network. | Compared against the RPC's close time only, never the local clock. |
+| `TIME_BOUNDS_NOT_YET_VALID` | warn | The envelope's `minTime` is non-zero and is after the RPC's latest ledger close time. | Compared against the RPC's close time only, never the local clock. |
 | `FEE_BELOW_MINIMUM` | warn | Fee lower than base fee times operations (use 100 stroops as documented default, overridable). | Does not consider fee-bump inner transactions or resource fees. |
-| `CHECK_INCOMPLETE` | warning | A lookup failed or an operation kind is not covered; says which. A transaction with several operations is checked per operation but state changes from earlier operations are **not** simulated; say so in the output when there is more than one operation. | Does not simulate multi-operation state changes. |
+| `CHECK_INCOMPLETE` | warn | A lookup failed or an operation kind is not covered; says which. A transaction with several operations is checked per operation but state changes from earlier operations are **not** simulated; say so in the output when there is more than one operation. | Does not simulate multi-operation state changes. |
 
 ## Notes
 

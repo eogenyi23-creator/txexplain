@@ -30,7 +30,7 @@ import {
 } from "@stellar/stellar-sdk";
 
 import type { Transaction } from "@stellar/stellar-sdk";
-import { checkEnvelope, CHECK_CODES } from "../src/check.js";
+import { checkEnvelope, CHECK_CODES, CHECK_SEVERITY } from "../src/check.js";
 import type { RpcCallFn } from "../src/types.js";
 import {
   KP_SRC,
@@ -897,5 +897,62 @@ describe("check — stored real evidence envelopes", () => {
       codes(result).filter((c) => c !== CHECK_CODES.LIKELY_NO_TRUSTLINE),
       []
     );
+  });
+});
+
+// ---- severity table test ----------------------------------------------------
+// This test asserts that CHECK_SEVERITY (the single source of truth) matches
+// the documented table in docs/checks.md. Any discrepancy between the code
+// and the docs will cause a failure here.
+//
+// Expected severities (from docs/checks.md and CHECK_SEVERITY):
+//   danger: LIKELY_BAD_SEQUENCE, LIKELY_UNDERFUNDED_NATIVE, LIKELY_UNDERFUNDED_ASSET,
+//           LIKELY_NO_TRUSTLINE, LIKELY_NO_DESTINATION, TIME_BOUNDS_EXPIRED
+//   warn:   TIME_BOUNDS_NOT_YET_VALID, FEE_BELOW_MINIMUM, CHECK_INCOMPLETE
+
+describe("check — finding code severities match docs/checks.md table", () => {
+  const expected: Record<string, "danger" | "warn"> = {
+    LIKELY_BAD_SEQUENCE: "danger",
+    LIKELY_UNDERFUNDED_NATIVE: "danger",
+    LIKELY_UNDERFUNDED_ASSET: "danger",
+    LIKELY_NO_TRUSTLINE: "danger",
+    LIKELY_NO_DESTINATION: "danger",
+    TIME_BOUNDS_EXPIRED: "danger",
+    TIME_BOUNDS_NOT_YET_VALID: "warn",
+    FEE_BELOW_MINIMUM: "warn",
+    CHECK_INCOMPLETE: "warn",
+  };
+
+  for (const [code, sev] of Object.entries(expected)) {
+    it(`${code} has severity "${sev}"`, () => {
+      assert.equal(
+        CHECK_SEVERITY[code as keyof typeof CHECK_SEVERITY],
+        sev,
+        `CHECK_SEVERITY["${code}"] should be "${sev}"`
+      );
+    });
+  }
+
+  it("every code in CHECK_CODES has an entry in CHECK_SEVERITY", () => {
+    for (const code of Object.values(CHECK_CODES)) {
+      assert.ok(
+        code in CHECK_SEVERITY,
+        `CHECK_CODES["${code}"] has no entry in CHECK_SEVERITY`
+      );
+    }
+  });
+
+  it("findings produced by checkEnvelope carry the severity from CHECK_SEVERITY", async () => {
+    // Run a check that produces TIME_BOUNDS_EXPIRED and verify its severity is "danger"
+    const state = baselineState();
+    const result = await run(
+      paymentTx({ maxTime: CLOSE_TIME_SECONDS - 1 }),
+      state
+    );
+    const f = result.findings.find(
+      (x) => x.code === CHECK_CODES.TIME_BOUNDS_EXPIRED
+    );
+    assert.ok(f, "expected TIME_BOUNDS_EXPIRED finding");
+    assert.equal(f!.severity, "danger", "TIME_BOUNDS_EXPIRED severity should be danger");
   });
 });

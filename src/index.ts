@@ -8,6 +8,7 @@ export { explainFailure, decodeResultXdr, parseContractError } from "./explain-f
 export {
   checkEnvelope,
   CHECK_CODES,
+  CHECK_SEVERITY,
   DEFAULT_BASE_FEE_STROOPS,
   DEFAULT_BASE_RESERVE_STROOPS,
 } from "./check.js";
