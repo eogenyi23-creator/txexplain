@@ -93,8 +93,8 @@ npm test
 Expected output ends with:
 
 ```
-ℹ tests 310
-ℹ pass 310
+ℹ tests 319
+ℹ pass 319
 ℹ fail 0
 ```
 

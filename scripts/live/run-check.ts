@@ -5,7 +5,15 @@
  *
  * Usage:  npm run live:check
  *
- * Keys are generated once and cached in .live-check-keys.json (gitignored).
+ * Keys are created in an earlier run and cached in .live-check-keys.json
+ * (gitignored), then reused on every later run: account and trustline balances
+ * therefore reflect payments made in earlier runs. Each scenario reads the
+ * state it needs from the ledger just before building its transaction,
+ * derives the payment amount from that state (e.g. trustline balance + 1 CHKT,
+ * spendable balance + 1 XLM), asserts the scenario's premise still holds, and
+ * states the numbers it read in the stored description, so descriptions
+ * cannot go stale.
+ *
  * Secret keys are never printed and never written to any evidence file.
  *
  * Output:
@@ -23,9 +31,15 @@ import {
   Account,
   Keypair,
   Networks,
+  xdr,
 } from "@stellar/stellar-sdk";
 import type { Transaction } from "@stellar/stellar-sdk";
-import { checkEnvelope } from "../../src/check.js";
+import {
+  checkEnvelope,
+  accountLedgerKey,
+  trustlineLedgerKey,
+  DEFAULT_BASE_RESERVE_STROOPS,
+} from "../../src/check.js";
 import { decodeResultXdr } from "../../src/explain-failure.js";
 import { rpcCall } from "../../src/rpc.js";
 import {
@@ -107,6 +121,101 @@ function withTimebounds(b: TransactionBuilder, minTime = 0, maxTime = 0): Transa
     return b.setTimeout(600).build();
   }
   return b.setTimebounds(minTime, maxTime).build();
+}
+
+// ---- ledger state reads (numbers come from the ledger, never from a constant)
+
+const FEE_STROOPS = 200n; // matches builderFor's default fee
+const STROOPS_PER_UNIT = 10_000_000n; // 1 XLM / 1 CHKT = 10^7 stroops
+
+/** Reads the raw entry XDRs for the given ledger keys, keyed by ledger key. */
+async function fetchEntries(keys: string[]): Promise<Map<string, string>> {
+  const res = (await rpcCall(RPC_URL, "getLedgerEntries", { keys })) as {
+    entries?: { key?: string; xdr?: string; data?: string }[];
+  };
+  const out = new Map<string, string>();
+  for (const e of res.entries ?? []) {
+    const payload = e.xdr ?? e.data;
+    if (typeof e.key === "string" && typeof payload === "string") {
+      out.set(e.key, payload);
+    }
+  }
+  return out;
+}
+
+function requireEntry(id: string, key: string, map: Map<string, string>): string {
+  const entry = map.get(key);
+  if (!entry) {
+    throw new Error(
+      `scenario ${id}: premise does not hold — no ledger entry for key ${key}; refusing to submit`
+    );
+  }
+  return entry;
+}
+
+function decodeAccountEntry(entryXdr: string): {
+  sequence: string;
+  balanceStroops: bigint;
+  numSubEntries: number;
+} {
+  const a = xdr.LedgerEntryData.fromXDR(entryXdr, "base64").account();
+  return {
+    sequence: a.seqNum().toString(),
+    balanceStroops: BigInt(a.balance().toString()),
+    numSubEntries: Number(a.numSubEntries()),
+  };
+}
+
+function decodeTrustlineEntry(entryXdr: string): { balanceStroops: bigint } {
+  const t = xdr.LedgerEntryData.fromXDR(entryXdr, "base64").trustLine();
+  return { balanceStroops: BigInt(t.balance().toString()) };
+}
+
+/** Mirrors the spendable calculation in src/check.ts (native underfunding). */
+function spendableStroops(acct: {
+  balanceStroops: bigint;
+  numSubEntries: number;
+}): bigint {
+  const minimumBalance =
+    BigInt(DEFAULT_BASE_RESERVE_STROOPS) * (2n + BigInt(acct.numSubEntries));
+  return acct.balanceStroops - minimumBalance - FEE_STROOPS;
+}
+
+/** Formats a stroops BigInt as whole units with up to 7 decimals, trimmed. */
+function unitsFromStroops(stroops: bigint): string {
+  const whole = stroops / STROOPS_PER_UNIT;
+  const frac = (stroops % STROOPS_PER_UNIT).toString().padStart(7, "0");
+  return frac.replace(/0+$/, "") === ""
+    ? whole.toString()
+    : `${whole}.${frac.replace(/0+$/, "")}`;
+}
+
+function stroopsFromWholeUnits(units: bigint): bigint {
+  return units * STROOPS_PER_UNIT;
+}
+
+/** Stops the run with a clear message when a scenario's premise no longer holds. */
+function premise(id: string, message: string, holds: boolean): void {
+  if (!holds) {
+    throw new Error(
+      `scenario ${id}: premise does not hold — ${message}; refusing to submit`
+    );
+  }
+}
+
+async function readAccountState(id: string, pub: string) {
+  const key = accountLedgerKey(pub);
+  const entries = await fetchEntries([key]);
+  const entry = requireEntry(id, key, entries);
+  const acct = decodeAccountEntry(entry);
+  return { ...acct, spendable: spendableStroops(acct) };
+}
+
+async function readTrustlineState(id: string, pub: string, asset: Asset) {
+  const key = trustlineLedgerKey(pub, asset);
+  const entries = await fetchEntries([key]);
+  const entry = requireEntry(id, key, entries);
+  return decodeTrustlineEntry(entry);
 }
 
 // ---- record type ------------------------------------------------------------
@@ -209,6 +318,22 @@ async function runScenario(opts: {
 
   const fired = checkOutput.findings.map((f) => f.code as string);
   console.log(`  check fired: [${fired.join(", ")}]`);
+
+  // Premise gate: the scenario is only worth submitting if the check still
+  // sees the condition it was built to trigger (or, for clean scenarios, none).
+  if (expectedFinding === "NONE") {
+    premise(
+      id,
+      `clean scenario, but the check produced findings: [${fired.join(", ") || "none"}]`,
+      fired.length === 0
+    );
+  } else {
+    premise(
+      id,
+      `expected finding ${expectedFinding} did not fire (check fired: [${fired.join(", ") || "none"}]); the scenario's premise is stale — rebuild its amount from the ledger state just read`,
+      fired.includes(expectedFinding)
+    );
+  }
 
   // Submit
   const send = await sendTransaction(signedXdr);
@@ -370,12 +495,18 @@ async function main(): Promise<void> {
   await new Promise((r) => setTimeout(r, 3000));
 
   // ---- Scenario 1: LIKELY_BAD_SEQUENCE ------------------------------------
-  // Build a tx with a sequence that is not currentSeq + 1
+  // Build a tx with a sequence that is not currentSeq + 1. The gap is stated
+  // in the description from the numbers read here.
   {
     const currentSeq = await getSequence(src.publicKey());
-    // Use currentSeq + 5 instead of currentSeq + 1
-    const badSeq = (BigInt(currentSeq) + 5n).toString();
-    const b = new TransactionBuilder(new Account(src.publicKey(), (BigInt(badSeq) - 1n).toString()), {
+    const gap = 5n;
+    const txSeq = BigInt(currentSeq) + gap;
+    premise(
+      "chk-1",
+      `tx sequence ${txSeq} is currentSeq + 1 (${BigInt(currentSeq) + 1n})`,
+      txSeq !== BigInt(currentSeq) + 1n
+    );
+    const b = new TransactionBuilder(new Account(src.publicKey(), (txSeq - 1n).toString()), {
       fee: "200",
       networkPassphrase: NETWORK_PASSPHRASE,
     });
@@ -392,7 +523,7 @@ async function main(): Promise<void> {
     await runScenario({
       id: "chk-1",
       expectedFinding: "LIKELY_BAD_SEQUENCE",
-      description: "Bad sequence: tx sequence is currentSeq + 5, not currentSeq + 1",
+      description: `Bad sequence: tx sequence is currentSeq + ${gap}, not currentSeq + 1`,
       tx,
       signer: src,
       submitExpected: false,
@@ -403,23 +534,30 @@ async function main(): Promise<void> {
   await new Promise((r) => setTimeout(r, 3000));
 
   // ---- Scenario 2: LIKELY_UNDERFUNDED_NATIVE ------------------------------
-  // SRC tries to send more XLM than it can afford
+  // SRC tries to send 1 XLM more than it can spend: the amount and the
+  // spendable balance both come from the account entry read here.
   {
+    const acct = await readAccountState("chk-2", src.publicKey());
+    const amountStroops = acct.spendable + stroopsFromWholeUnits(1n);
+    premise(
+      "chk-2",
+      `payment ${amountStroops} stroops is not greater than spendable ${acct.spendable} stroops`,
+      amountStroops > acct.spendable
+    );
     const b = await builderFor(src.publicKey());
-    // Send 9999 XLM — SRC only has ~10000 and needs reserve
     const tx = withTimebounds(
       b.addOperation(
         Operation.payment({
           destination: dst.publicKey(),
           asset: Asset.native(),
-          amount: "9999",
+          amount: unitsFromStroops(amountStroops),
         })
       )
     );
     await runScenario({
       id: "chk-2",
       expectedFinding: "LIKELY_UNDERFUNDED_NATIVE",
-      description: "Native payment exceeds spendable balance",
+      description: `Native payment of ${unitsFromStroops(amountStroops)} XLM exceeds spendable balance of ${unitsFromStroops(acct.spendable)} XLM`,
       tx,
       signer: src,
       submitExpected: false,
@@ -429,22 +567,30 @@ async function main(): Promise<void> {
   await new Promise((r) => setTimeout(r, 3000));
 
   // ---- Scenario 3: LIKELY_UNDERFUNDED_ASSET --------------------------------
-  // SRC tries to pay 200 CHKT but only has 100
+  // SRC tries to pay 1 CHKT more than its CHKT trustline holds: both numbers
+  // come from the trustline entry read here.
   {
+    const tl = await readTrustlineState("chk-3", src.publicKey(), testAsset);
+    const amountStroops = tl.balanceStroops + stroopsFromWholeUnits(1n);
+    premise(
+      "chk-3",
+      `payment ${amountStroops} stroops is not greater than trustline balance ${tl.balanceStroops} stroops`,
+      amountStroops > tl.balanceStroops
+    );
     const b = await builderFor(src.publicKey());
     const tx = withTimebounds(
       b.addOperation(
         Operation.payment({
           destination: dst.publicKey(),
           asset: testAsset,
-          amount: "200",
+          amount: unitsFromStroops(amountStroops),
         })
       )
     );
     await runScenario({
       id: "chk-3",
       expectedFinding: "LIKELY_UNDERFUNDED_ASSET",
-      description: "Asset payment of 200 CHKT exceeds source trustline balance of 100 CHKT",
+      description: `Asset payment of ${unitsFromStroops(amountStroops)} CHKT exceeds source trustline balance of ${unitsFromStroops(tl.balanceStroops)} CHKT`,
       tx,
       signer: src,
       submitExpected: false,
@@ -464,6 +610,20 @@ async function main(): Promise<void> {
     // Fund the no-trustline-DST so the account exists (but has no CHKT trustline)
     await ensureFunded(noTrustDst.publicKey(), "noTrustDST");
     await new Promise((r) => setTimeout(r, 3000));
+
+    const destAcctKey = accountLedgerKey(noTrustDst.publicKey());
+    const destTlKey = trustlineLedgerKey(noTrustDst.publicKey(), testAsset);
+    const destEntries = await fetchEntries([destAcctKey, destTlKey]);
+    premise(
+      "chk-4",
+      `destination ${noTrustDst.publicKey()} has no account entry`,
+      destEntries.has(destAcctKey)
+    );
+    premise(
+      "chk-4",
+      `destination ${noTrustDst.publicKey()} already has a CHKT trustline`,
+      !destEntries.has(destTlKey)
+    );
 
     const b = await builderFor(src.publicKey());
     const tx = withTimebounds(
@@ -492,6 +652,13 @@ async function main(): Promise<void> {
   {
     const ghost = Keypair.random();
     console.log(`\nghost: ${ghost.publicKey()}`);
+    const ghostAcctKey = accountLedgerKey(ghost.publicKey());
+    const ghostEntries = await fetchEntries([ghostAcctKey]);
+    premise(
+      "chk-5",
+      `destination ${ghost.publicKey()} unexpectedly has an account entry`,
+      !ghostEntries.has(ghostAcctKey)
+    );
     const b = await builderFor(src.publicKey());
     const tx = withTimebounds(
       b.addOperation(
@@ -520,6 +687,11 @@ async function main(): Promise<void> {
     const ledgerRes = await rpcCall(RPC_URL, "getLatestLedger", {}) as Record<string, unknown>;
     const closeTime = Number(ledgerRes.closeTime ?? "0");
     const expiredMaxTime = closeTime - 60;
+    premise(
+      "chk-6",
+      `maxTime ${expiredMaxTime} is not before latest close time ${closeTime}`,
+      expiredMaxTime < closeTime
+    );
 
     const b = await builderFor(src.publicKey());
     const tx = b
@@ -547,6 +719,13 @@ async function main(): Promise<void> {
 
   // ---- Scenario 7: Clean XLM payment (no findings) ------------------------
   {
+    const acct = await readAccountState("chk-7", src.publicKey());
+    const amountStroops = 1n; // 0.0000001 XLM
+    premise(
+      "chk-7",
+      `spendable ${acct.spendable} stroops cannot cover payment ${amountStroops} stroops plus fee ${FEE_STROOPS} stroops`,
+      acct.spendable > amountStroops + FEE_STROOPS
+    );
     const b = await builderFor(src.publicKey());
     const tx = withTimebounds(
       b.addOperation(
@@ -571,6 +750,13 @@ async function main(): Promise<void> {
 
   // ---- Scenario 8: Clean asset payment (no findings) ----------------------
   {
+    const tl = await readTrustlineState("chk-8", src.publicKey(), testAsset);
+    const amountStroops = stroopsFromWholeUnits(1n); // 1 CHKT
+    premise(
+      "chk-8",
+      `trustline balance ${tl.balanceStroops} stroops cannot cover payment ${amountStroops} stroops`,
+      tl.balanceStroops >= amountStroops
+    );
     const b = await builderFor(src.publicKey());
     const tx = withTimebounds(
       b.addOperation(
@@ -611,6 +797,14 @@ function writeDocs(): void {
     "",
     "Each row shows whether `checkEnvelope` fired the expected finding before submission,",
     "what the network returned, and whether the prediction was right.",
+    "",
+    "Account state note: the SRC, DST and ISS accounts were created in an earlier",
+    "run and are cached in a local key file (`.live-check-keys.json`, gitignored),",
+    "so their balances reflect payments made in earlier runs. Each scenario's",
+    "description states the balances that were read from the ledger in that run;",
+    "the live script derives each failing payment amount from the state it just",
+    "read and refuses to submit when a scenario's premise no longer holds, so the",
+    "descriptions cannot go stale.",
     "",
     "A submission the network refuses outright is recorded as",
     "`REJECTED_AT_SUBMISSION` with the decoded result code; it never reached a ledger.",

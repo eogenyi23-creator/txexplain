@@ -1,5 +1,56 @@
 # Changelog
 
+## 2026-12-21 — check-run descriptions match the stored ledger state
+
+### Fixed
+
+- `evidence/check-run.json`: chk-3's description said the source CHKT trustline
+  balance was 100 CHKT, but the ledger entries stored in that record's own
+  rpcLog decode to a trustline balance of 1,990,000,000 stroops (199 CHKT);
+  the description now says 199 CHKT. chk-2's description named no numbers at
+  all; it now states the payment (9999 XLM) and the spendable balance
+  (9995.9998699 XLM) read in that run, matching the stored account entry.
+  These are the only changes to the records — hashes, envelopes, ledgers,
+  findings, rpcLogs and prediction reasons are byte-identical. chk-1's stated
+  sequence gap (currentSeq + 5) and chk-6's stated maxTime timestamp were
+  verified against the stored account sequence and latest-ledger close time and
+  needed no change.
+
+- `docs/check-run.md`: the chk-2 and chk-3 scenario titles are regenerated from
+  the corrected descriptions, and a new paragraph states plainly that the SRC,
+  DST and ISS accounts were created in an earlier run and are cached in a local
+  key file, so balances reflect earlier runs, and that each scenario's
+  description states the balances read from the ledger in that run.
+
+- `scripts/live/run-check.ts`: scenario amounts are no longer fixed numbers.
+  chk-2 pays spendable balance + 1 XLM and chk-3 pays trustline balance + 1
+  CHKT, both computed from the ledger entries read immediately before building
+  the transaction; descriptions are generated from those numbers, so they
+  cannot go stale. Before submitting, each scenario asserts its premise still
+  holds — sequence gap ≠ 1, underfunded payments exceed the stored balances,
+  chk-4's destination exists without a CHKT trustline, chk-5's destination is
+  absent, chk-6's maxTime precedes the latest close, clean scenarios are
+  affordable, and the expected finding actually fired (or none fired for clean
+  scenarios) — and the run stops with a clear message when one does not. The
+  header comment now says keys are cached and reused across runs, so balances
+  reflect earlier runs.
+
+### Added
+
+- `test/evidence.test.ts`: offline replay of `evidence/check-run.json` now
+  decodes every record's stored rpcLog ledger entries (account sequence,
+  native balance, trustline balances) and checks that every number the
+  description mentions matches that stored state: payment amounts equal the
+  envelope's operation amounts, stated balances equal the stored trustline or
+  spendable balances, the sequence gap matches the stored account sequence, and
+  chk-6's maxTime timestamp matches the stored close time − 60. A separate
+  premise test re-checks the underfunding and destination-existence premises
+  against the stored entries. Test count: 310 → 319; counts in
+  `docs/claims-audit.md`, `docs/walkthrough.md` and `docs/testing.md` updated
+  to match. `src/check.ts` now exports its account/trustline ledger-key
+  builders and base-reserve constant so the live script and the tests derive
+  state with the same code the checker uses.
+
 ## 2026-12-21 — record submission rejections as REJECTED_AT_SUBMISSION
 
 ### Fixed
