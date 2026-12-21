@@ -1,5 +1,53 @@
 # Changelog
 
+## 2026-12-21 — fix broken main: check module type errors and test failures
+
+### Fixed
+
+Type errors introduced when `src/check.ts` was added in `f6b2ff0`:
+
+- **`src/check.ts` — `xdr.LedgerKey.account` call** (TS2322, was line 105):
+  `xdr.LedgerKey.account({ accountId: xdr.PublicKey.publicKeyTypeEd25519(...) })`
+  passed the `PublicKey` value directly where `@stellar/stellar-sdk` 13.3.0
+  expects an `xdr.LedgerKeyAccount` object. Fixed by extracting a `publicKeyXdr`
+  helper and calling `xdr.LedgerKey.account(new xdr.LedgerKeyAccount({ accountId:
+  publicKeyXdr(address) }))`. Same pattern applied to the trustline key builder
+  with `xdr.LedgerKeyTrustLine`. The trustline key builder in the original also
+  returned an empty string as a stub; replaced with a correct implementation.
+
+- **`src/check.ts` — `op.destination` typed `unknown`** (TS2322, was lines 239 and 301):
+  Operations were cast through `any` / `unknown` so `op.destination` was
+  untyped. Replaced the cast-based loop with a `normaliseOperation` function
+  that accepts `Operation` from the SDK and uses `if (op.type === "payment")` /
+  `if (op.type === "createAccount")` guards; inside each branch the SDK narrows
+  the type and `destination` is `string`. No `any`, no `@ts-ignore`.
+
+- **`src/check.ts` — `stroopsFromDecimalString` passed `string | undefined`**
+  (TS2345, was line 206): The original code read `op.amount` without narrowing,
+  yielding `string | undefined`. Fixed by narrowing inside the type-guarded
+  branch where `op.amount` is `string`.
+
+- **`src/cli.ts` — `CheckResult` and `decodeResultXdr`**: The original imported
+  `CheckResult` from `./types.js`; `CheckResult` was added to `types.ts` as a
+  partial duplicate of the definition in `check.ts`. Fixed by removing
+  `CheckResult`, `CheckFinding`, and `CheckOptions` from `types.ts` and
+  importing them from `check.ts` wherever they are needed. `decodeResultXdr`
+  was used via a dynamic `await import(...)` in a code path that is not async;
+  fixed by importing it statically from `./explain-failure.js` alongside
+  `explainFailure`.
+
+- **`src/index.ts` — duplicate exports**: `CheckResult`, `CheckFinding`,
+  `CheckOptions` were exported from both `./types.js` and `./check.js`, causing
+  TS2300. Fixed by exporting them from `./check.js` only.
+
+- **`test/check.test.ts`**: Added a full offline test suite (43 cases) covering
+  every finding code, clean-transaction baselines, fee-bump wrappers, and four
+  stored real-evidence envelopes. The suite uses a mock `rpcCallOverride` and
+  never contacts the network.
+
+Test counts: 232 pass before this change (no check tests existed on main);
+275 pass after (43 new check tests, all passing). 0 fail before; 0 fail after.
+
 ## 2026-12-16 — real testnet evidence
 
 ### Added

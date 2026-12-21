@@ -18,7 +18,7 @@ import { Networks } from "@stellar/stellar-sdk";
 import { explainEnvelope } from "./explain-envelope.js";
 import { previewInvoke } from "./preview-invoke.js";
 import { checkEnvelope } from "./check.js";
-import { explainFailure } from "./explain-failure.js";
+import { explainFailure, decodeResultXdr } from "./explain-failure.js";
 import type {
   ExplainResult,
   FeeBumpExplainResult,
@@ -28,7 +28,6 @@ import type {
   PreviewError,
   FailureResult,
   NotFinalResult,
-  CheckResult,
 } from "./types.js";
 import type { CheckResult } from "./check.js";
 
