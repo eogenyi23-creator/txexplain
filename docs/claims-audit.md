@@ -5,7 +5,7 @@ the file that makes the claim and the test or command that proves it, as of
 this commit. Test counts come from the current `npm test` run. Rows that are
 not proven by a command or test say "not yet verified".
 
-Current suite size as of this commit: **232 tests passing**
+Current suite size as of this commit: **304 tests passing**
 (`npm test`, output quoted in the PR body), across six test files plus golden cases.
 
 | # | Claim | Where | Evidence (as of this commit) |
@@ -58,9 +58,20 @@ Current suite size as of this commit: **232 tests passing**
 | 46 | CI runs on pushes to all branches and on pull requests | docs/testing.md | `.github/workflows/ci.yml` `on: push` (no branch filter) and `pull_request` |
 | 47 | CI fails if `git status --porcelain` is non-empty after build and checks | docs/testing.md | `.github/workflows/ci.yml` final step exits 1 on any porcelain output; CI run itself: not yet verified on a push |
 | 48 | CLI reads XDR from stdin when passed `-` | README.md, docs/cli.md | `src/cli.ts` `readXdr` handles `-`; automated stdin test: not yet verified |
-| 49 | Test counts quoted anywhere are the real current counts | README.md, docs/testing.md, CHANGELOG.md | This commit's `npm test`: 232 tests passing, quoted above and in the CHANGELOG entry; earlier entries preserve counts recorded at their own date |
+| 49 | Test counts quoted anywhere are the real current counts | README.md, docs/testing.md, CHANGELOG.md | This commit's `npm test`: 304 tests passing, quoted above and in the CHANGELOG entry; earlier entries preserve counts recorded at their own date |
 | 50 | The live server uses the `results[]` array shape (not `result` object) for successful simulations | docs/testnet-run.md, docs/testing.md | `evidence/simulations/5.json` and `11.json` have `results` arrays, no `result` key; asserted by `test/evidence.test.ts` fixture tests |
 | 51 | Stored transaction hashes in evidence equal the SDK-computed hash of the signed envelope | docs/testnet-run.md | `test/evidence.test.ts` "stored hashes match signed XDR" suite — all 13 records with signed envelopes pass |
 | 52 | No secret key appears in any evidence or simulation file | docs/testnet-run.md | `test/evidence.test.ts` secret-key scan suite — pattern `/S[A-Z2-7]{55}/` not found in any file |
 | 53 | `explainEnvelope` output is stable under replay (same XDR → same output) | docs/testnet-run.md | `test/evidence.test.ts` envelope-replay suite — all 14 records with unsigned envelopes pass |
 | 54 | `decodeResultXdr` output is stable under replay | docs/testnet-run.md | `test/evidence.test.ts` result-replay suite — all records with result XDR pass |
+| 55 | `TIME_BOUNDS_EXPIRED` has severity "danger" in both `src/check.ts` and `docs/checks.md` | docs/checks.md, src/check.ts | `test/check.test.ts` "finding code severities match docs/checks.md table" suite — asserts every code's severity against the documented table |
+| 56 | `CHECK_SEVERITY` is the single source of truth; every code in `CHECK_CODES` has an entry | src/check.ts | `test/check.test.ts` "every code in CHECK_CODES has an entry in CHECK_SEVERITY" |
+| 57 | The `check` command was proved against the real Stellar testnet for all eight scenarios (six finding types and two clean transactions); every prediction was correct | docs/check-run.md | `evidence/check-run.json` stores signed envelopes, RPC logs, and network responses; `test/evidence.test.ts` replay suite re-derives hashes and re-runs `checkEnvelope` from the stored RPC log |
+| 58 | No secret key appears in `evidence/check-run.json` | docs/check-run.md | `test/evidence.test.ts` "evidence/check-run.json contains no secret key patterns"; the rpcLog strips `headerXdr`/`metadataXdr` to avoid XDR false positives |
+| 59 | `evidence/check-run.json` stored hashes match the SDK-recomputed hash of the signed envelope | docs/check-run.md | `test/evidence.test.ts` "check-run.json — stored hashes match signed XDR" suite |
+| 60 | Offline replay of `checkEnvelope` from the stored rpcLog produces the same findings | docs/check-run.md | `test/evidence.test.ts` "check-run.json — offline checkEnvelope replay from rpcLog" suite |
+| 61 | `.live-check-keys.json` is listed in `.gitignore` and is git-ignored | docs/check-run.md | `git check-ignore -v .live-check-keys.json` — quoted in PR body |
+| 62 | The clone URL `https://github.com/eogenyi23-creator/txexplain` is the real repository URL | README.md | `git remote get-url origin` returns the same URL |
+| 63 | `checkEnvelope` is exported in the library API | README.md | `src/index.ts` exports `checkEnvelope` and `CheckOptions`/`CheckResult`/`CheckFinding` from `./check.js` |
+| 64 | `docs/walkthrough.md` command outputs are real CLI output | docs/walkthrough.md | Each command run from the built CLI on this commit; output is literal copy |
+| 65 | A record with `kind: "setup"` is a valid evidence record kind; the schema test covers all three kinds | docs/testing.md | `test/evidence.test.ts` "kind values are only scenario, funding or setup" |

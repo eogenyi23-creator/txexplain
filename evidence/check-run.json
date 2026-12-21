@@ -1,0 +1,907 @@
+[
+  {
+    "id": "chk-1",
+    "expectedFinding": "LIKELY_BAD_SEQUENCE",
+    "description": "Bad sequence: tx sequence is currentSeq + 5, not currentSeq + 1",
+    "networkPassphrase": "Test SDF Network ; September 2015",
+    "utcTime": "2026-12-21T03:31:22.268Z",
+    "ledger": null,
+    "txHash": "5fba18497ebe9110057bf1e2f7804f9bbb15f5523b77bc3d304b31b76d350531",
+    "signedEnvelopeXdr": "AAAAAgAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAAMgAYP24AAAAEAAAAAEAAAAAAAAAAAAAAABrKJ+lAAAAAAAAAAEAAAAAAAAAAQAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6QAAAAAAAAAAAAAAAQAAAAAAAAABLiQHSwAAAEBXiJIP/qgODVFBusL/VrTSRmS3eLhVsjno3lnhhUF4lfGPc0BuAj1afo34knD98XHopkv/8C4q87r/KefaZg4L",
+    "checkOutput": {
+      "findings": [
+        {
+          "code": "LIKELY_BAD_SEQUENCE",
+          "severity": "danger",
+          "sentence": "Transaction sequence 27300564480032784 is likely wrong: the account's current sequence is 27300564480032779, so the next transaction should use sequence 27300564480032780.",
+          "detail": {
+            "account": "GDE6BYI6AWASAH54QATXJAZWN4JPF2FFGR2X3TOH5FY6MLROEQDUWTLX",
+            "transactionSequence": "27300564480032784",
+            "currentSequence": "27300564480032779",
+            "expectedNextSequence": "27300564480032780"
+          }
+        }
+      ]
+    },
+    "rpcLog": [
+      {
+        "method": "getLatestLedger",
+        "params": {},
+        "result": {
+          "id": "c9a592c9f44cb70817bac24dde23328f3909978db3fcd56c3cf9f0683e8cf27e",
+          "protocolVersion": 30,
+          "sequence": 6360032,
+          "closeTime": "1797823816"
+        }
+      },
+      {
+        "method": "getLedgerEntries",
+        "params": {
+          "keys": [
+            "AAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSw=="
+          ]
+        },
+        "result": {
+          "entries": [
+            {
+              "key": "AAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSw==",
+              "xdr": "AAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAABdG+WtzAGD9uAAAAAsAAAABAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABhC98AAAAAayidQw==",
+              "lastModifiedLedgerSeq": 6360031,
+              "extXdr": "AAAAAA=="
+            }
+          ],
+          "latestLedger": 6360032
+        }
+      },
+      {
+        "method": "getLedgerEntries",
+        "params": {
+          "keys": [
+            "AAAAAAAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6Q=="
+          ]
+        },
+        "result": {
+          "entries": [
+            {
+              "key": "AAAAAAAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6Q==",
+              "xdr": "AAAAAAAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6QAAABdIduc5AGELRwAAAAIAAAABAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABhC94AAAAAayidPg==",
+              "lastModifiedLedgerSeq": 6360030,
+              "extXdr": "AAAAAA=="
+            }
+          ],
+          "latestLedger": 6360032
+        }
+      }
+    ],
+    "networkResponse": {
+      "status": "TIMEOUT",
+      "resultXdr": null,
+      "errorResultXdr": "AAAAAAAAAGT////7AAAAAA==",
+      "diagnosticEventsXdr": null,
+      "getTransactionRaw": {
+        "latestLedger": 6360045,
+        "latestLedgerCloseTime": "1797823881",
+        "oldestLedger": 6239086,
+        "oldestLedgerCloseTime": "1797219082",
+        "status": "NOT_FOUND",
+        "txHash": "5fba18497ebe9110057bf1e2f7804f9bbb15f5523b77bc3d304b31b76d350531",
+        "applicationOrder": 0,
+        "feeBump": false,
+        "events": {},
+        "ledger": 0,
+        "createdAt": "0"
+      }
+    },
+    "prediction": "right",
+    "predictionReason": "check fired LIKELY_BAD_SEQUENCE and network confirmed the failure"
+  },
+  {
+    "id": "chk-2",
+    "expectedFinding": "LIKELY_UNDERFUNDED_NATIVE",
+    "description": "Native payment exceeds spendable balance",
+    "networkPassphrase": "Test SDF Network ; September 2015",
+    "utcTime": "2026-12-21T03:31:28.015Z",
+    "ledger": 6360046,
+    "txHash": "5a0def9f028808d564ef8b1167b9a03a91ef009f0c2dfe3aee91fbcaef69b045",
+    "signedEnvelopeXdr": "AAAAAgAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAAMgAYP24AAAADAAAAAEAAAAAAAAAAAAAAABrKJ/lAAAAAAAAAAEAAAAAAAAAAQAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6QAAAAAAAAAXR95RgAAAAAAAAAABLiQHSwAAAEDpoNt9PcWaSobiS2d/AHHHire2uJrLv91N/n3Gsr9NTLHlqTZGo0r2wUhmcTAdeT+WqRYUUynS7wHyns+dEnYP",
+    "checkOutput": {
+      "findings": [
+        {
+          "code": "LIKELY_UNDERFUNDED_NATIVE",
+          "severity": "danger",
+          "sentence": "Native payment of 99990000000 stroops likely exceeds what GDE6…WTLX can spend: balance 99974998899 stroops minus selling liabilities 0 stroops minus minimum balance 15000000 stroops (base reserve 5000000 stroops × (2 + 1 sub-entries)) minus fee 200 stroops leaves 99959998699 stroops. Buying liabilities and trustline selling liabilities are not read separately.",
+          "detail": {
+            "operation": "payment",
+            "asset": "XLM",
+            "amount": "99990000000",
+            "source": "GDE6BYI6AWASAH54QATXJAZWN4JPF2FFGR2X3TOH5FY6MLROEQDUWTLX",
+            "destination": "GDSBLT46UVMC2XV7HBBMLDD6OYZ4FPKPYFQGUYVXYX2BTUQTDEU6SGTL",
+            "balance": "99974998899",
+            "numSubEntries": 1,
+            "baseReserve": "5000000",
+            "minimumBalance": "15000000",
+            "sellingLiabilities": "0",
+            "fee": "200",
+            "spendable": "99959998699"
+          }
+        }
+      ]
+    },
+    "rpcLog": [
+      {
+        "method": "getLatestLedger",
+        "params": {},
+        "result": {
+          "id": "aed16f7204439bf16341fb974cc4a097afdcd4731463f6ca74f4acf44e47f2e9",
+          "protocolVersion": 30,
+          "sequence": 6360045,
+          "closeTime": "1797823881"
+        }
+      },
+      {
+        "method": "getLedgerEntries",
+        "params": {
+          "keys": [
+            "AAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSw=="
+          ]
+        },
+        "result": {
+          "entries": [
+            {
+              "key": "AAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSw==",
+              "xdr": "AAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAABdG+WtzAGD9uAAAAAsAAAABAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABhC98AAAAAayidQw==",
+              "lastModifiedLedgerSeq": 6360031,
+              "extXdr": "AAAAAA=="
+            }
+          ],
+          "latestLedger": 6360045
+        }
+      },
+      {
+        "method": "getLedgerEntries",
+        "params": {
+          "keys": [
+            "AAAAAAAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6Q=="
+          ]
+        },
+        "result": {
+          "entries": [
+            {
+              "key": "AAAAAAAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6Q==",
+              "xdr": "AAAAAAAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6QAAABdIduc5AGELRwAAAAIAAAABAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABhC94AAAAAayidPg==",
+              "lastModifiedLedgerSeq": 6360030,
+              "extXdr": "AAAAAA=="
+            }
+          ],
+          "latestLedger": 6360045
+        }
+      }
+    ],
+    "networkResponse": {
+      "status": "FAILED",
+      "resultXdr": "AAAAAAAAAGT/////AAAAAQAAAAAAAAAB/////gAAAAA=",
+      "errorResultXdr": null,
+      "diagnosticEventsXdr": null,
+      "getTransactionRaw": {
+        "latestLedger": 6360046,
+        "latestLedgerCloseTime": "1797823886",
+        "oldestLedger": 6239087,
+        "oldestLedgerCloseTime": "1797219087",
+        "status": "FAILED",
+        "txHash": "5a0def9f028808d564ef8b1167b9a03a91ef009f0c2dfe3aee91fbcaef69b045",
+        "applicationOrder": 3,
+        "feeBump": false,
+        "envelopeXdr": "AAAAAgAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAAMgAYP24AAAADAAAAAEAAAAAAAAAAAAAAABrKJ/lAAAAAAAAAAEAAAAAAAAAAQAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6QAAAAAAAAAXR95RgAAAAAAAAAABLiQHSwAAAEDpoNt9PcWaSobiS2d/AHHHire2uJrLv91N/n3Gsr9NTLHlqTZGo0r2wUhmcTAdeT+WqRYUUynS7wHyns+dEnYP",
+        "resultXdr": "AAAAAAAAAGT/////AAAAAQAAAAAAAAAB/////gAAAAA=",
+        "resultMetaXdr": "AAAABAAAAAAAAAACAAAAAwBhC+4AAAAAAAAAAMng4R4FgSAfvIAndIM2bxLy6KU0dX3Nx+lx5i4uJAdLAAAAF0b5aw8AYP24AAAACwAAAAEAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAMAAAAAAGEL3wAAAABrKJ1DAAAAAAAAAAEAYQvuAAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAABdG+WsPAGD9uAAAAAwAAAABAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABhC+4AAAAAayidjgAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAB15KLcsJwPM/q9+uf9O9NUEpVqLl5/JtFDqLIQrTRzmEAAAABAAAAAAAAAAIAAAAPAAAAA2ZlZQAAAAASAAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAAAoAAAAAAAAAAAAAAAAAAABkAAAAAA==",
+        "events": {
+          "transactionEventsXdr": [
+            "AAAAAAAAAAAAAAAB15KLcsJwPM/q9+uf9O9NUEpVqLl5/JtFDqLIQrTRzmEAAAABAAAAAAAAAAIAAAAPAAAAA2ZlZQAAAAASAAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAAAoAAAAAAAAAAAAAAAAAAABk"
+          ]
+        },
+        "ledger": 6360046,
+        "createdAt": "1797823886"
+      }
+    },
+    "prediction": "right",
+    "predictionReason": "check fired LIKELY_UNDERFUNDED_NATIVE and network confirmed the failure"
+  },
+  {
+    "id": "chk-3",
+    "expectedFinding": "LIKELY_UNDERFUNDED_ASSET",
+    "description": "Asset payment of 200 CHKT exceeds source trustline balance of 100 CHKT",
+    "networkPassphrase": "Test SDF Network ; September 2015",
+    "utcTime": "2026-12-21T03:31:38.209Z",
+    "ledger": 6360048,
+    "txHash": "9b42bf51ea0dd46c450a973691d798520d3ffe85a7b1328e2722c71ee917a263",
+    "signedEnvelopeXdr": "AAAAAgAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAAMgAYP24AAAADQAAAAEAAAAAAAAAAAAAAABrKJ/rAAAAAAAAAAEAAAAAAAAAAQAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6QAAAAFDSEtUAAAAABSTKred8zpyVG0WSQTbvqnYyv3NyrjnFXXlP7Fic7FkAAAAAHc1lAAAAAAAAAAAAS4kB0sAAABAneDM92U+0Iys4onXm60mFs8UDBWU2BinHMLtGnctrelC6cNXnmxTjn8VPzCPnr2n1v765i/sF4VAl85f+RT8Cg==",
+    "checkOutput": {
+      "findings": [
+        {
+          "code": "LIKELY_UNDERFUNDED_ASSET",
+          "severity": "danger",
+          "sentence": "Asset payment of 2000000000 stroops of CHKT likely exceeds the CHKT trustline balance 1990000000 stroops of source GDE6…WTLX (the source is not the issuer). Selling liabilities on the trustline are not read separately.",
+          "detail": {
+            "operation": "payment",
+            "asset": "CHKT",
+            "issuer": "GAKJGKVXTXZTU4SUNULESBG3X2U5RSX5ZXFLRZYVOXST7MLCOOYWJPKX",
+            "amount": "2000000000",
+            "source": "GDE6BYI6AWASAH54QATXJAZWN4JPF2FFGR2X3TOH5FY6MLROEQDUWTLX",
+            "destination": "GDSBLT46UVMC2XV7HBBMLDD6OYZ4FPKPYFQGUYVXYX2BTUQTDEU6SGTL",
+            "trustlineBalance": "1990000000"
+          }
+        }
+      ]
+    },
+    "rpcLog": [
+      {
+        "method": "getLatestLedger",
+        "params": {},
+        "result": {
+          "id": "dcd6e463672a8e87f305ced2e7e5731d8ef75f9596d0788a0c9c8057487c514d",
+          "protocolVersion": 30,
+          "sequence": 6360046,
+          "closeTime": "1797823886"
+        }
+      },
+      {
+        "method": "getLedgerEntries",
+        "params": {
+          "keys": [
+            "AAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSw=="
+          ]
+        },
+        "result": {
+          "entries": [
+            {
+              "key": "AAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSw==",
+              "xdr": "AAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAABdG+WsPAGD9uAAAAAwAAAABAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABhC+4AAAAAayidjg==",
+              "lastModifiedLedgerSeq": 6360046,
+              "extXdr": "AAAAAA=="
+            }
+          ],
+          "latestLedger": 6360046
+        }
+      },
+      {
+        "method": "getLedgerEntries",
+        "params": {
+          "keys": [
+            "AAAAAQAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAAAFDSEtUAAAAABSTKred8zpyVG0WSQTbvqnYyv3NyrjnFXXlP7Fic7Fk"
+          ]
+        },
+        "result": {
+          "entries": [
+            {
+              "key": "AAAAAQAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAAAFDSEtUAAAAABSTKred8zpyVG0WSQTbvqnYyv3NyrjnFXXlP7Fic7Fk",
+              "xdr": "AAAAAQAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAAAFDSEtUAAAAABSTKred8zpyVG0WSQTbvqnYyv3NyrjnFXXlP7Fic7FkAAAAAHac/YAAAAACVAvkAAAAAAEAAAAA",
+              "lastModifiedLedgerSeq": 6360032,
+              "extXdr": "AAAAAA=="
+            }
+          ],
+          "latestLedger": 6360046
+        }
+      },
+      {
+        "method": "getLedgerEntries",
+        "params": {
+          "keys": [
+            "AAAAAAAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6Q=="
+          ]
+        },
+        "result": {
+          "entries": [
+            {
+              "key": "AAAAAAAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6Q==",
+              "xdr": "AAAAAAAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6QAAABdIduc5AGELRwAAAAIAAAABAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABhC94AAAAAayidPg==",
+              "lastModifiedLedgerSeq": 6360030,
+              "extXdr": "AAAAAA=="
+            }
+          ],
+          "latestLedger": 6360046
+        }
+      },
+      {
+        "method": "getLedgerEntries",
+        "params": {
+          "keys": [
+            "AAAAAQAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6QAAAAFDSEtUAAAAABSTKred8zpyVG0WSQTbvqnYyv3NyrjnFXXlP7Fic7Fk"
+          ]
+        },
+        "result": {
+          "entries": [
+            {
+              "key": "AAAAAQAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6QAAAAFDSEtUAAAAABSTKred8zpyVG0WSQTbvqnYyv3NyrjnFXXlP7Fic7Fk",
+              "xdr": "AAAAAQAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6QAAAAFDSEtUAAAAABSTKred8zpyVG0WSQTbvqnYyv3NyrjnFXXlP7Fic7FkAAAAAACYloAAAAACVAvkAAAAAAEAAAAA",
+              "lastModifiedLedgerSeq": 6360030,
+              "extXdr": "AAAAAA=="
+            }
+          ],
+          "latestLedger": 6360046
+        }
+      }
+    ],
+    "networkResponse": {
+      "status": "FAILED",
+      "resultXdr": "AAAAAAAAAGT/////AAAAAQAAAAAAAAAB/////gAAAAA=",
+      "errorResultXdr": null,
+      "diagnosticEventsXdr": null,
+      "getTransactionRaw": {
+        "latestLedger": 6360048,
+        "latestLedgerCloseTime": "1797823896",
+        "oldestLedger": 6239089,
+        "oldestLedgerCloseTime": "1797219097",
+        "status": "FAILED",
+        "txHash": "9b42bf51ea0dd46c450a973691d798520d3ffe85a7b1328e2722c71ee917a263",
+        "applicationOrder": 5,
+        "feeBump": false,
+        "envelopeXdr": "AAAAAgAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAAMgAYP24AAAADQAAAAEAAAAAAAAAAAAAAABrKJ/rAAAAAAAAAAEAAAAAAAAAAQAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6QAAAAFDSEtUAAAAABSTKred8zpyVG0WSQTbvqnYyv3NyrjnFXXlP7Fic7FkAAAAAHc1lAAAAAAAAAAAAS4kB0sAAABAneDM92U+0Iys4onXm60mFs8UDBWU2BinHMLtGnctrelC6cNXnmxTjn8VPzCPnr2n1v765i/sF4VAl85f+RT8Cg==",
+        "resultXdr": "AAAAAAAAAGT/////AAAAAQAAAAAAAAAB/////gAAAAA=",
+        "resultMetaXdr": "AAAABAAAAAAAAAACAAAAAwBhC/AAAAAAAAAAAMng4R4FgSAfvIAndIM2bxLy6KU0dX3Nx+lx5i4uJAdLAAAAF0b5aqsAYP24AAAADAAAAAEAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAMAAAAAAGEL7gAAAABrKJ2OAAAAAAAAAAEAYQvwAAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAABdG+WqrAGD9uAAAAA0AAAABAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABhC/AAAAAAayidmAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAB15KLcsJwPM/q9+uf9O9NUEpVqLl5/JtFDqLIQrTRzmEAAAABAAAAAAAAAAIAAAAPAAAAA2ZlZQAAAAASAAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAAAoAAAAAAAAAAAAAAAAAAABkAAAAAA==",
+        "events": {
+          "transactionEventsXdr": [
+            "AAAAAAAAAAAAAAAB15KLcsJwPM/q9+uf9O9NUEpVqLl5/JtFDqLIQrTRzmEAAAABAAAAAAAAAAIAAAAPAAAAA2ZlZQAAAAASAAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAAAoAAAAAAAAAAAAAAAAAAABk"
+          ]
+        },
+        "ledger": 6360048,
+        "createdAt": "1797823896"
+      }
+    },
+    "prediction": "right",
+    "predictionReason": "check fired LIKELY_UNDERFUNDED_ASSET and network confirmed the failure"
+  },
+  {
+    "id": "chk-4",
+    "expectedFinding": "LIKELY_NO_TRUSTLINE",
+    "description": "Payment to destination that exists but has no trustline for CHKT",
+    "networkPassphrase": "Test SDF Network ; September 2015",
+    "utcTime": "2026-12-21T03:32:02.614Z",
+    "ledger": 6360053,
+    "txHash": "10f7d01a802504f58b5e4d55a73bef0c3b37fd1073da5507e4f083b4113bbf2d",
+    "signedEnvelopeXdr": "AAAAAgAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAAMgAYP24AAAADgAAAAEAAAAAAAAAAAAAAABrKKAHAAAAAAAAAAEAAAAAAAAAAQAAAAAp23s0yBbhPXVDch3t5fPyrW0r7d3J38oOSgJ4Xw86kwAAAAFDSEtUAAAAABSTKred8zpyVG0WSQTbvqnYyv3NyrjnFXXlP7Fic7FkAAAAAACYloAAAAAAAAAAAS4kB0sAAABAlTQIc9fvJ3A2GIQE2oS/2LGqYX/oH4xzlG/uIH4vPCZHqfyiFbaEsyLLh19GDnP/PEXrLVo83GxuAJR7ziYSBA==",
+    "checkOutput": {
+      "findings": [
+        {
+          "code": "LIKELY_NO_TRUSTLINE",
+          "severity": "danger",
+          "sentence": "Destination GAU5…GBDD likely has no CHKT trustline (it is not the issuer), so the payment is likely to fail.",
+          "detail": {
+            "operation": "payment",
+            "asset": "CHKT",
+            "issuer": "GAKJGKVXTXZTU4SUNULESBG3X2U5RSX5ZXFLRZYVOXST7MLCOOYWJPKX",
+            "destination": "GAU5W6ZUZALOCPLVINZB33PF6PZK23JL5XO4TX6KBZFAE6C7B45JGBDD",
+            "source": "GDE6BYI6AWASAH54QATXJAZWN4JPF2FFGR2X3TOH5FY6MLROEQDUWTLX"
+          }
+        }
+      ]
+    },
+    "rpcLog": [
+      {
+        "method": "getLatestLedger",
+        "params": {},
+        "result": {
+          "id": "f3fcf449fa67a3a69e7130c9e0b7721ef07b9d60114d1e6a1ff26300dfa41db1",
+          "protocolVersion": 30,
+          "sequence": 6360052,
+          "closeTime": "1797823916"
+        }
+      },
+      {
+        "method": "getLedgerEntries",
+        "params": {
+          "keys": [
+            "AAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSw=="
+          ]
+        },
+        "result": {
+          "entries": [
+            {
+              "key": "AAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSw==",
+              "xdr": "AAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAABdG+WqrAGD9uAAAAA0AAAABAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABhC/AAAAAAayidmA==",
+              "lastModifiedLedgerSeq": 6360048,
+              "extXdr": "AAAAAA=="
+            }
+          ],
+          "latestLedger": 6360052
+        }
+      },
+      {
+        "method": "getLedgerEntries",
+        "params": {
+          "keys": [
+            "AAAAAQAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAAAFDSEtUAAAAABSTKred8zpyVG0WSQTbvqnYyv3NyrjnFXXlP7Fic7Fk"
+          ]
+        },
+        "result": {
+          "entries": [
+            {
+              "key": "AAAAAQAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAAAFDSEtUAAAAABSTKred8zpyVG0WSQTbvqnYyv3NyrjnFXXlP7Fic7Fk",
+              "xdr": "AAAAAQAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAAAFDSEtUAAAAABSTKred8zpyVG0WSQTbvqnYyv3NyrjnFXXlP7Fic7FkAAAAAHac/YAAAAACVAvkAAAAAAEAAAAA",
+              "lastModifiedLedgerSeq": 6360032,
+              "extXdr": "AAAAAA=="
+            }
+          ],
+          "latestLedger": 6360052
+        }
+      },
+      {
+        "method": "getLedgerEntries",
+        "params": {
+          "keys": [
+            "AAAAAAAAAAAp23s0yBbhPXVDch3t5fPyrW0r7d3J38oOSgJ4Xw86kw=="
+          ]
+        },
+        "result": {
+          "entries": [
+            {
+              "key": "AAAAAAAAAAAp23s0yBbhPXVDch3t5fPyrW0r7d3J38oOSgJ4Xw86kw==",
+              "xdr": "AAAAAAAAAAAp23s0yBbhPXVDch3t5fPyrW0r7d3J38oOSgJ4Xw86kwAAABdIdugAAGEL8gAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAA",
+              "lastModifiedLedgerSeq": 6360050,
+              "extXdr": "AAAAAA=="
+            }
+          ],
+          "latestLedger": 6360052
+        }
+      },
+      {
+        "method": "getLedgerEntries",
+        "params": {
+          "keys": [
+            "AAAAAQAAAAAp23s0yBbhPXVDch3t5fPyrW0r7d3J38oOSgJ4Xw86kwAAAAFDSEtUAAAAABSTKred8zpyVG0WSQTbvqnYyv3NyrjnFXXlP7Fic7Fk"
+          ]
+        },
+        "result": {
+          "entries": [],
+          "latestLedger": 6360052
+        }
+      }
+    ],
+    "networkResponse": {
+      "status": "FAILED",
+      "resultXdr": "AAAAAAAAAGT/////AAAAAQAAAAAAAAAB////+gAAAAA=",
+      "errorResultXdr": null,
+      "diagnosticEventsXdr": null,
+      "getTransactionRaw": {
+        "latestLedger": 6360053,
+        "latestLedgerCloseTime": "1797823921",
+        "oldestLedger": 6239094,
+        "oldestLedgerCloseTime": "1797219122",
+        "status": "FAILED",
+        "txHash": "10f7d01a802504f58b5e4d55a73bef0c3b37fd1073da5507e4f083b4113bbf2d",
+        "applicationOrder": 3,
+        "feeBump": false,
+        "envelopeXdr": "AAAAAgAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAAMgAYP24AAAADgAAAAEAAAAAAAAAAAAAAABrKKAHAAAAAAAAAAEAAAAAAAAAAQAAAAAp23s0yBbhPXVDch3t5fPyrW0r7d3J38oOSgJ4Xw86kwAAAAFDSEtUAAAAABSTKred8zpyVG0WSQTbvqnYyv3NyrjnFXXlP7Fic7FkAAAAAACYloAAAAAAAAAAAS4kB0sAAABAlTQIc9fvJ3A2GIQE2oS/2LGqYX/oH4xzlG/uIH4vPCZHqfyiFbaEsyLLh19GDnP/PEXrLVo83GxuAJR7ziYSBA==",
+        "resultXdr": "AAAAAAAAAGT/////AAAAAQAAAAAAAAAB////+gAAAAA=",
+        "resultMetaXdr": "AAAABAAAAAAAAAACAAAAAwBhC/UAAAAAAAAAAMng4R4FgSAfvIAndIM2bxLy6KU0dX3Nx+lx5i4uJAdLAAAAF0b5akcAYP24AAAADQAAAAEAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAMAAAAAAGEL8AAAAABrKJ2YAAAAAAAAAAEAYQv1AAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAABdG+WpHAGD9uAAAAA4AAAABAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABhC/UAAAAAayidsQAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAB15KLcsJwPM/q9+uf9O9NUEpVqLl5/JtFDqLIQrTRzmEAAAABAAAAAAAAAAIAAAAPAAAAA2ZlZQAAAAASAAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAAAoAAAAAAAAAAAAAAAAAAABkAAAAAA==",
+        "events": {
+          "transactionEventsXdr": [
+            "AAAAAAAAAAAAAAAB15KLcsJwPM/q9+uf9O9NUEpVqLl5/JtFDqLIQrTRzmEAAAABAAAAAAAAAAIAAAAPAAAAA2ZlZQAAAAASAAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAAAoAAAAAAAAAAAAAAAAAAABk"
+          ]
+        },
+        "ledger": 6360053,
+        "createdAt": "1797823921"
+      }
+    },
+    "prediction": "right",
+    "predictionReason": "check fired LIKELY_NO_TRUSTLINE and network confirmed the failure"
+  },
+  {
+    "id": "chk-5",
+    "expectedFinding": "LIKELY_NO_DESTINATION",
+    "description": "XLM payment to an address that does not exist on the ledger",
+    "networkPassphrase": "Test SDF Network ; September 2015",
+    "utcTime": "2026-12-21T03:32:12.601Z",
+    "ledger": 6360055,
+    "txHash": "f4a25cb1471d454a3c89df201b080591702fef37b7c5e073fb413479c44a4d72",
+    "signedEnvelopeXdr": "AAAAAgAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAAMgAYP24AAAADwAAAAEAAAAAAAAAAAAAAABrKKANAAAAAAAAAAEAAAAAAAAAAQAAAACgIFiDJoKzIuE74veazDMO4kYJq7KHb7W5gS8ORfj0ngAAAAAAAAAAAJiWgAAAAAAAAAABLiQHSwAAAECSyNYdcYRQ33oysBBSBTpr7nLeDp4Ide723EUHZsIW+FMmP38x4ripc7mUXnJuNBc6KjII+0bi0lRmmwekb1EC",
+    "checkOutput": {
+      "findings": [
+        {
+          "code": "LIKELY_NO_DESTINATION",
+          "severity": "danger",
+          "sentence": "Destination GCQC…4OMN likely does not exist on the ledger, so a payment to it is likely to fail.",
+          "detail": {
+            "operation": "payment",
+            "destination": "GCQCAWEDE2BLGIXBHPRPPGWMGMHOERQJVOZIO35VXGAS6DSF7D2J4OMN",
+            "source": "GDE6BYI6AWASAH54QATXJAZWN4JPF2FFGR2X3TOH5FY6MLROEQDUWTLX"
+          }
+        }
+      ]
+    },
+    "rpcLog": [
+      {
+        "method": "getLatestLedger",
+        "params": {},
+        "result": {
+          "id": "653c645f6fb062a5eee9745f00b7e22404f31eeb2b14cc31106d0ccf6cb3b058",
+          "protocolVersion": 30,
+          "sequence": 6360053,
+          "closeTime": "1797823921"
+        }
+      },
+      {
+        "method": "getLedgerEntries",
+        "params": {
+          "keys": [
+            "AAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSw=="
+          ]
+        },
+        "result": {
+          "entries": [
+            {
+              "key": "AAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSw==",
+              "xdr": "AAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAABdG+WpHAGD9uAAAAA4AAAABAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABhC/UAAAAAayidsQ==",
+              "lastModifiedLedgerSeq": 6360053,
+              "extXdr": "AAAAAA=="
+            }
+          ],
+          "latestLedger": 6360053
+        }
+      },
+      {
+        "method": "getLedgerEntries",
+        "params": {
+          "keys": [
+            "AAAAAAAAAACgIFiDJoKzIuE74veazDMO4kYJq7KHb7W5gS8ORfj0ng=="
+          ]
+        },
+        "result": {
+          "entries": [],
+          "latestLedger": 6360053
+        }
+      }
+    ],
+    "networkResponse": {
+      "status": "FAILED",
+      "resultXdr": "AAAAAAAAAGT/////AAAAAQAAAAAAAAAB////+wAAAAA=",
+      "errorResultXdr": null,
+      "diagnosticEventsXdr": null,
+      "getTransactionRaw": {
+        "latestLedger": 6360055,
+        "latestLedgerCloseTime": "1797823931",
+        "oldestLedger": 6239096,
+        "oldestLedgerCloseTime": "1797219132",
+        "status": "FAILED",
+        "txHash": "f4a25cb1471d454a3c89df201b080591702fef37b7c5e073fb413479c44a4d72",
+        "applicationOrder": 3,
+        "feeBump": false,
+        "envelopeXdr": "AAAAAgAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAAMgAYP24AAAADwAAAAEAAAAAAAAAAAAAAABrKKANAAAAAAAAAAEAAAAAAAAAAQAAAACgIFiDJoKzIuE74veazDMO4kYJq7KHb7W5gS8ORfj0ngAAAAAAAAAAAJiWgAAAAAAAAAABLiQHSwAAAECSyNYdcYRQ33oysBBSBTpr7nLeDp4Ide723EUHZsIW+FMmP38x4ripc7mUXnJuNBc6KjII+0bi0lRmmwekb1EC",
+        "resultXdr": "AAAAAAAAAGT/////AAAAAQAAAAAAAAAB////+wAAAAA=",
+        "resultMetaXdr": "AAAABAAAAAAAAAACAAAAAwBhC/cAAAAAAAAAAMng4R4FgSAfvIAndIM2bxLy6KU0dX3Nx+lx5i4uJAdLAAAAF0b5aeMAYP24AAAADgAAAAEAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAMAAAAAAGEL9QAAAABrKJ2xAAAAAAAAAAEAYQv3AAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAABdG+WnjAGD9uAAAAA8AAAABAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABhC/cAAAAAayiduwAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAB15KLcsJwPM/q9+uf9O9NUEpVqLl5/JtFDqLIQrTRzmEAAAABAAAAAAAAAAIAAAAPAAAAA2ZlZQAAAAASAAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAAAoAAAAAAAAAAAAAAAAAAABkAAAAAA==",
+        "events": {
+          "transactionEventsXdr": [
+            "AAAAAAAAAAAAAAAB15KLcsJwPM/q9+uf9O9NUEpVqLl5/JtFDqLIQrTRzmEAAAABAAAAAAAAAAIAAAAPAAAAA2ZlZQAAAAASAAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAAAoAAAAAAAAAAAAAAAAAAABk"
+          ]
+        },
+        "ledger": 6360055,
+        "createdAt": "1797823931"
+      }
+    },
+    "prediction": "right",
+    "predictionReason": "check fired LIKELY_NO_DESTINATION and network confirmed the failure"
+  },
+  {
+    "id": "chk-6",
+    "expectedFinding": "TIME_BOUNDS_EXPIRED",
+    "description": "maxTime set to 2026-12-21T03:31:11.000Z (60s before latest ledger close)",
+    "networkPassphrase": "Test SDF Network ; September 2015",
+    "utcTime": "2026-12-21T03:33:16.995Z",
+    "ledger": null,
+    "txHash": "e17ee1ace1e903ca116833b898627cd4c21e5bef661a58155e6e7fe026eb82da",
+    "signedEnvelopeXdr": "AAAAAgAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAAMgAYP24AAAAEAAAAAEAAAAAAAAAAAAAAABrKJ1/AAAAAAAAAAEAAAAAAAAAAQAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6QAAAAAAAAAAAAAAAQAAAAAAAAABLiQHSwAAAEBEPpo8kaORITRdQPQZa3Rso/0xgp4/Dqb3CZtqRMylShUBaGtOXbNBG5LPjGUBK3OFBLKvNMLipz+xiaFWpfwK",
+    "checkOutput": {
+      "findings": [
+        {
+          "code": "TIME_BOUNDS_EXPIRED",
+          "severity": "danger",
+          "sentence": "Transaction likely expired: maxTime 2026-12-21T03:31:11.000Z is at or before the latest ledger close time 2026-12-21T03:32:11.000Z.",
+          "detail": {
+            "maxTime": "1797823871",
+            "closeTimeSeconds": "1797823931"
+          }
+        }
+      ]
+    },
+    "rpcLog": [
+      {
+        "method": "getLatestLedger",
+        "params": {},
+        "result": {
+          "id": "7931ef76f943c189267f28b79a558a6bebb74ff2993e46269b739750eac750a3",
+          "protocolVersion": 30,
+          "sequence": 6360055,
+          "closeTime": "1797823931"
+        }
+      },
+      {
+        "method": "getLedgerEntries",
+        "params": {
+          "keys": [
+            "AAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSw=="
+          ]
+        },
+        "result": {
+          "entries": [
+            {
+              "key": "AAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSw==",
+              "xdr": "AAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAABdG+WnjAGD9uAAAAA8AAAABAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABhC/cAAAAAayiduw==",
+              "lastModifiedLedgerSeq": 6360055,
+              "extXdr": "AAAAAA=="
+            }
+          ],
+          "latestLedger": 6360055
+        }
+      },
+      {
+        "method": "getLedgerEntries",
+        "params": {
+          "keys": [
+            "AAAAAAAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6Q=="
+          ]
+        },
+        "result": {
+          "entries": [
+            {
+              "key": "AAAAAAAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6Q==",
+              "xdr": "AAAAAAAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6QAAABdIduc5AGELRwAAAAIAAAABAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABhC94AAAAAayidPg==",
+              "lastModifiedLedgerSeq": 6360030,
+              "extXdr": "AAAAAA=="
+            }
+          ],
+          "latestLedger": 6360055
+        }
+      }
+    ],
+    "networkResponse": {
+      "status": "TIMEOUT",
+      "resultXdr": null,
+      "errorResultXdr": "AAAAAAAAAGT////9AAAAAA==",
+      "diagnosticEventsXdr": null,
+      "getTransactionRaw": {
+        "latestLedger": 6360067,
+        "latestLedgerCloseTime": "1797823991",
+        "oldestLedger": 6239108,
+        "oldestLedgerCloseTime": "1797219192",
+        "status": "NOT_FOUND",
+        "txHash": "e17ee1ace1e903ca116833b898627cd4c21e5bef661a58155e6e7fe026eb82da",
+        "applicationOrder": 0,
+        "feeBump": false,
+        "events": {},
+        "ledger": 0,
+        "createdAt": "0"
+      }
+    },
+    "prediction": "right",
+    "predictionReason": "check fired TIME_BOUNDS_EXPIRED and network confirmed the failure"
+  },
+  {
+    "id": "chk-7",
+    "expectedFinding": "NONE",
+    "description": "Clean XLM payment that should succeed with no findings",
+    "networkPassphrase": "Test SDF Network ; September 2015",
+    "utcTime": "2026-12-21T03:33:22.800Z",
+    "ledger": 6360069,
+    "txHash": "f90fa87cadbcb8844f534621ee4f32802cd61dc5e04b4e306e4f882bcab7f4fe",
+    "signedEnvelopeXdr": "AAAAAgAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAAMgAYP24AAAAEAAAAAEAAAAAAAAAAAAAAABrKKBYAAAAAAAAAAEAAAAAAAAAAQAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6QAAAAAAAAAAAAAAAQAAAAAAAAABLiQHSwAAAEAH6ka6o62Le1buapTBd3mrAOBFzQqeEHMK5fUIJQeUrrByIfGZ7NAstH9yCaYdCX96iAWcBmyWgycRyZJmerkI",
+    "checkOutput": {
+      "findings": []
+    },
+    "rpcLog": [
+      {
+        "method": "getLatestLedger",
+        "params": {},
+        "result": {
+          "id": "5af0f4a54e291d584f5cfdfc5717b8a76103c961a63a13c357b52f9a62985128",
+          "protocolVersion": 30,
+          "sequence": 6360068,
+          "closeTime": "1797823996"
+        }
+      },
+      {
+        "method": "getLedgerEntries",
+        "params": {
+          "keys": [
+            "AAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSw=="
+          ]
+        },
+        "result": {
+          "entries": [
+            {
+              "key": "AAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSw==",
+              "xdr": "AAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAABdG+WnjAGD9uAAAAA8AAAABAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABhC/cAAAAAayiduw==",
+              "lastModifiedLedgerSeq": 6360055,
+              "extXdr": "AAAAAA=="
+            }
+          ],
+          "latestLedger": 6360068
+        }
+      },
+      {
+        "method": "getLedgerEntries",
+        "params": {
+          "keys": [
+            "AAAAAAAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6Q=="
+          ]
+        },
+        "result": {
+          "entries": [
+            {
+              "key": "AAAAAAAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6Q==",
+              "xdr": "AAAAAAAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6QAAABdIduc5AGELRwAAAAIAAAABAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABhC94AAAAAayidPg==",
+              "lastModifiedLedgerSeq": 6360030,
+              "extXdr": "AAAAAA=="
+            }
+          ],
+          "latestLedger": 6360068
+        }
+      }
+    ],
+    "networkResponse": {
+      "status": "SUCCESS",
+      "resultXdr": "AAAAAAAAAGQAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAA=",
+      "errorResultXdr": null,
+      "diagnosticEventsXdr": null,
+      "getTransactionRaw": {
+        "latestLedger": 6360069,
+        "latestLedgerCloseTime": "1797824001",
+        "oldestLedger": 6239110,
+        "oldestLedgerCloseTime": "1797219202",
+        "status": "SUCCESS",
+        "txHash": "f90fa87cadbcb8844f534621ee4f32802cd61dc5e04b4e306e4f882bcab7f4fe",
+        "applicationOrder": 3,
+        "feeBump": false,
+        "envelopeXdr": "AAAAAgAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAAMgAYP24AAAAEAAAAAEAAAAAAAAAAAAAAABrKKBYAAAAAAAAAAEAAAAAAAAAAQAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6QAAAAAAAAAAAAAAAQAAAAAAAAABLiQHSwAAAEAH6ka6o62Le1buapTBd3mrAOBFzQqeEHMK5fUIJQeUrrByIfGZ7NAstH9yCaYdCX96iAWcBmyWgycRyZJmerkI",
+        "resultXdr": "AAAAAAAAAGQAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAA=",
+        "resultMetaXdr": "AAAABAAAAAAAAAACAAAAAwBhDAUAAAAAAAAAAMng4R4FgSAfvIAndIM2bxLy6KU0dX3Nx+lx5i4uJAdLAAAAF0b5aX8AYP24AAAADwAAAAEAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAMAAAAAAGEL9wAAAABrKJ27AAAAAAAAAAEAYQwFAAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAABdG+Wl/AGD9uAAAABAAAAABAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABhDAUAAAAAayieAQAAAAAAAAABAAAAAAAAAAQAAAADAGEMBQAAAAAAAAAAyeDhHgWBIB+8gCd0gzZvEvLopTR1fc3H6XHmLi4kB0sAAAAXRvlpfwBg/bgAAAAQAAAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAwAAAAAAYQwFAAAAAGsongEAAAAAAAAAAQBhDAUAAAAAAAAAAMng4R4FgSAfvIAndIM2bxLy6KU0dX3Nx+lx5i4uJAdLAAAAF0b5aX4AYP24AAAAEAAAAAEAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAMAAAAAAGEMBQAAAABrKJ4BAAAAAAAAAAMAYQveAAAAAAAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6QAAABdIduc5AGELRwAAAAIAAAABAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABhC94AAAAAayidPgAAAAAAAAABAGEMBQAAAAAAAAAA5BXPnqVYLV6/OELFjH52M8K9T8FgamK3xfQZ0hMZKekAAAAXSHbnOgBhC0cAAAACAAAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAwAAAAAAYQveAAAAAGsonT4AAAAAAAAAAQAAAAAAAAAB15KLcsJwPM/q9+uf9O9NUEpVqLl5/JtFDqLIQrTRzmEAAAABAAAAAAAAAAQAAAAPAAAACHRyYW5zZmVyAAAAEgAAAAAAAAAAyeDhHgWBIB+8gCd0gzZvEvLopTR1fc3H6XHmLi4kB0sAAAASAAAAAAAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6QAAAA4AAAAGbmF0aXZlAAAAAAAKAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAdeSi3LCcDzP6vfrn/TvTVBKVai5efybRQ6iyEK00c5hAAAAAQAAAAAAAAACAAAADwAAAANmZWUAAAAAEgAAAAAAAAAAyeDhHgWBIB+8gCd0gzZvEvLopTR1fc3H6XHmLi4kB0sAAAAKAAAAAAAAAAAAAAAAAAAAZAAAAAA=",
+        "events": {
+          "transactionEventsXdr": [
+            "AAAAAAAAAAAAAAAB15KLcsJwPM/q9+uf9O9NUEpVqLl5/JtFDqLIQrTRzmEAAAABAAAAAAAAAAIAAAAPAAAAA2ZlZQAAAAASAAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAAAoAAAAAAAAAAAAAAAAAAABk"
+          ],
+          "contractEventsXdr": [
+            [
+              "AAAAAAAAAAHXkotywnA8z+r365/0701QSlWouXn8m0UOoshCtNHOYQAAAAEAAAAAAAAABAAAAA8AAAAIdHJhbnNmZXIAAAASAAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAABIAAAAAAAAAAOQVz56lWC1evzhCxYx+djPCvU/BYGpit8X0GdITGSnpAAAADgAAAAZuYXRpdmUAAAAAAAoAAAAAAAAAAAAAAAAAAAAB"
+            ]
+          ]
+        },
+        "ledger": 6360069,
+        "createdAt": "1797824001"
+      }
+    },
+    "prediction": "right",
+    "predictionReason": "check produced no findings; network accepted the transaction"
+  },
+  {
+    "id": "chk-8",
+    "expectedFinding": "NONE",
+    "description": "Clean CHKT asset payment from SRC to DST (both have trustlines, SRC has balance)",
+    "networkPassphrase": "Test SDF Network ; September 2015",
+    "utcTime": "2026-12-21T03:33:32.884Z",
+    "ledger": 6360071,
+    "txHash": "3e4b4e1b5e9d539979ca9521d79e5e59256822feef9f78b0826933d1cec7119f",
+    "signedEnvelopeXdr": "AAAAAgAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAAMgAYP24AAAAEQAAAAEAAAAAAAAAAAAAAABrKKBdAAAAAAAAAAEAAAAAAAAAAQAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6QAAAAFDSEtUAAAAABSTKred8zpyVG0WSQTbvqnYyv3NyrjnFXXlP7Fic7FkAAAAAACYloAAAAAAAAAAAS4kB0sAAABAJpmVxMyN08A3FN8nHujOHboMcVeLg3UVaNZNqsJRzEBjHZzfnonAsTdk2e6S1I/IrRVaId+TwcxydJ8/f8khDA==",
+    "checkOutput": {
+      "findings": []
+    },
+    "rpcLog": [
+      {
+        "method": "getLatestLedger",
+        "params": {},
+        "result": {
+          "id": "057959acae874b8a7956108b8259d94243355b4212a159a7f8a1dea4cd324c55",
+          "protocolVersion": 30,
+          "sequence": 6360069,
+          "closeTime": "1797824001"
+        }
+      },
+      {
+        "method": "getLedgerEntries",
+        "params": {
+          "keys": [
+            "AAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSw=="
+          ]
+        },
+        "result": {
+          "entries": [
+            {
+              "key": "AAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSw==",
+              "xdr": "AAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAABdG+Wl+AGD9uAAAABAAAAABAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABhDAUAAAAAayieAQ==",
+              "lastModifiedLedgerSeq": 6360069,
+              "extXdr": "AAAAAA=="
+            }
+          ],
+          "latestLedger": 6360069
+        }
+      },
+      {
+        "method": "getLedgerEntries",
+        "params": {
+          "keys": [
+            "AAAAAQAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAAAFDSEtUAAAAABSTKred8zpyVG0WSQTbvqnYyv3NyrjnFXXlP7Fic7Fk"
+          ]
+        },
+        "result": {
+          "entries": [
+            {
+              "key": "AAAAAQAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAAAFDSEtUAAAAABSTKred8zpyVG0WSQTbvqnYyv3NyrjnFXXlP7Fic7Fk",
+              "xdr": "AAAAAQAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAAAFDSEtUAAAAABSTKred8zpyVG0WSQTbvqnYyv3NyrjnFXXlP7Fic7FkAAAAAHac/YAAAAACVAvkAAAAAAEAAAAA",
+              "lastModifiedLedgerSeq": 6360032,
+              "extXdr": "AAAAAA=="
+            }
+          ],
+          "latestLedger": 6360069
+        }
+      },
+      {
+        "method": "getLedgerEntries",
+        "params": {
+          "keys": [
+            "AAAAAAAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6Q=="
+          ]
+        },
+        "result": {
+          "entries": [
+            {
+              "key": "AAAAAAAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6Q==",
+              "xdr": "AAAAAAAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6QAAABdIduc6AGELRwAAAAIAAAABAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABhC94AAAAAayidPg==",
+              "lastModifiedLedgerSeq": 6360069,
+              "extXdr": "AAAAAA=="
+            }
+          ],
+          "latestLedger": 6360069
+        }
+      },
+      {
+        "method": "getLedgerEntries",
+        "params": {
+          "keys": [
+            "AAAAAQAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6QAAAAFDSEtUAAAAABSTKred8zpyVG0WSQTbvqnYyv3NyrjnFXXlP7Fic7Fk"
+          ]
+        },
+        "result": {
+          "entries": [
+            {
+              "key": "AAAAAQAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6QAAAAFDSEtUAAAAABSTKred8zpyVG0WSQTbvqnYyv3NyrjnFXXlP7Fic7Fk",
+              "xdr": "AAAAAQAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6QAAAAFDSEtUAAAAABSTKred8zpyVG0WSQTbvqnYyv3NyrjnFXXlP7Fic7FkAAAAAACYloAAAAACVAvkAAAAAAEAAAAA",
+              "lastModifiedLedgerSeq": 6360030,
+              "extXdr": "AAAAAA=="
+            }
+          ],
+          "latestLedger": 6360069
+        }
+      }
+    ],
+    "networkResponse": {
+      "status": "SUCCESS",
+      "resultXdr": "AAAAAAAAAGQAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAA=",
+      "errorResultXdr": null,
+      "diagnosticEventsXdr": null,
+      "getTransactionRaw": {
+        "latestLedger": 6360071,
+        "latestLedgerCloseTime": "1797824011",
+        "oldestLedger": 6239112,
+        "oldestLedgerCloseTime": "1797219212",
+        "status": "SUCCESS",
+        "txHash": "3e4b4e1b5e9d539979ca9521d79e5e59256822feef9f78b0826933d1cec7119f",
+        "applicationOrder": 8,
+        "feeBump": false,
+        "envelopeXdr": "AAAAAgAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAAMgAYP24AAAAEQAAAAEAAAAAAAAAAAAAAABrKKBdAAAAAAAAAAEAAAAAAAAAAQAAAADkFc+epVgtXr84QsWMfnYzwr1PwWBqYrfF9BnSExkp6QAAAAFDSEtUAAAAABSTKred8zpyVG0WSQTbvqnYyv3NyrjnFXXlP7Fic7FkAAAAAACYloAAAAAAAAAAAS4kB0sAAABAJpmVxMyN08A3FN8nHujOHboMcVeLg3UVaNZNqsJRzEBjHZzfnonAsTdk2e6S1I/IrRVaId+TwcxydJ8/f8khDA==",
+        "resultXdr": "AAAAAAAAAGQAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAA=",
+        "resultMetaXdr": "AAAABAAAAAAAAAACAAAAAwBhDAcAAAAAAAAAAMng4R4FgSAfvIAndIM2bxLy6KU0dX3Nx+lx5i4uJAdLAAAAF0b5aRoAYP24AAAAEAAAAAEAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAMAAAAAAGEMBQAAAABrKJ4BAAAAAAAAAAEAYQwHAAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAABdG+WkaAGD9uAAAABEAAAABAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAADAAAAAABhDAcAAAAAayieCwAAAAAAAAABAAAAAAAAAAQAAAADAGEL4AAAAAEAAAAAyeDhHgWBIB+8gCd0gzZvEvLopTR1fc3H6XHmLi4kB0sAAAABQ0hLVAAAAAAUkyq3nfM6clRtFkkE276p2Mr9zcq45xV15T+xYnOxZAAAAAB2nP2AAAAAAlQL5AAAAAABAAAAAAAAAAAAAAABAGEMBwAAAAEAAAAAyeDhHgWBIB+8gCd0gzZvEvLopTR1fc3H6XHmLi4kB0sAAAABQ0hLVAAAAAAUkyq3nfM6clRtFkkE276p2Mr9zcq45xV15T+xYnOxZAAAAAB2BGcAAAAAAlQL5AAAAAABAAAAAAAAAAAAAAADAGEL3gAAAAEAAAAA5BXPnqVYLV6/OELFjH52M8K9T8FgamK3xfQZ0hMZKekAAAABQ0hLVAAAAAAUkyq3nfM6clRtFkkE276p2Mr9zcq45xV15T+xYnOxZAAAAAAAmJaAAAAAAlQL5AAAAAABAAAAAAAAAAAAAAABAGEMBwAAAAEAAAAA5BXPnqVYLV6/OELFjH52M8K9T8FgamK3xfQZ0hMZKekAAAABQ0hLVAAAAAAUkyq3nfM6clRtFkkE276p2Mr9zcq45xV15T+xYnOxZAAAAAABMS0AAAAAAlQL5AAAAAABAAAAAAAAAAAAAAABAAAAAAAAAAF11dS+VdJSGc6oxmU9RMin0dqpQ0JrXSSTlrPL1FZ69AAAAAEAAAAAAAAABAAAAA8AAAAIdHJhbnNmZXIAAAASAAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAABIAAAAAAAAAAOQVz56lWC1evzhCxYx+djPCvU/BYGpit8X0GdITGSnpAAAADgAAAD1DSEtUOkdBS0pHS1ZYVFhaVFU0U1VOVUxFU0JHM1gyVTVSU1g1WlhGTFJaWVZPWFNUN01MQ09PWVdKUEtYAAAAAAAACgAAAAAAAAAAAAAAAACYloAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAHXkotywnA8z+r365/0701QSlWouXn8m0UOoshCtNHOYQAAAAEAAAAAAAAAAgAAAA8AAAADZmVlAAAAABIAAAAAAAAAAMng4R4FgSAfvIAndIM2bxLy6KU0dX3Nx+lx5i4uJAdLAAAACgAAAAAAAAAAAAAAAAAAAGQAAAAA",
+        "events": {
+          "transactionEventsXdr": [
+            "AAAAAAAAAAAAAAAB15KLcsJwPM/q9+uf9O9NUEpVqLl5/JtFDqLIQrTRzmEAAAABAAAAAAAAAAIAAAAPAAAAA2ZlZQAAAAASAAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAAAoAAAAAAAAAAAAAAAAAAABk"
+          ],
+          "contractEventsXdr": [
+            [
+              "AAAAAAAAAAF11dS+VdJSGc6oxmU9RMin0dqpQ0JrXSSTlrPL1FZ69AAAAAEAAAAAAAAABAAAAA8AAAAIdHJhbnNmZXIAAAASAAAAAAAAAADJ4OEeBYEgH7yAJ3SDNm8S8uilNHV9zcfpceYuLiQHSwAAABIAAAAAAAAAAOQVz56lWC1evzhCxYx+djPCvU/BYGpit8X0GdITGSnpAAAADgAAAD1DSEtUOkdBS0pHS1ZYVFhaVFU0U1VOVUxFU0JHM1gyVTVSU1g1WlhGTFJaWVZPWFNUN01MQ09PWVdKUEtYAAAAAAAACgAAAAAAAAAAAAAAAACYloA="
+            ]
+          ]
+        },
+        "ledger": 6360071,
+        "createdAt": "1797824011"
+      }
+    },
+    "prediction": "right",
+    "predictionReason": "check produced no findings; network accepted the transaction"
+  }
+]

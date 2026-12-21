@@ -44,6 +44,29 @@ export const CHECK_CODES = {
 export type CheckCode = (typeof CHECK_CODES)[keyof typeof CHECK_CODES];
 export type CheckSeverity = "info" | "warn" | "danger";
 
+/**
+ * The documented severity for each finding code.
+ * This is the single source of truth: `docs/checks.md` is generated from this
+ * table (the markdown table must match it exactly), and the test asserts it.
+ *
+ * Rationale for severities:
+ *   danger — the network will reject or fail the transaction if the condition holds
+ *   warn   — the condition is a problem but may still allow submission (e.g. fee
+ *            may still be accepted by some validators; check is incomplete so the
+ *            tool cannot be sure)
+ */
+export const CHECK_SEVERITY: Readonly<Record<CheckCode, CheckSeverity>> = {
+  LIKELY_BAD_SEQUENCE: "danger",
+  LIKELY_UNDERFUNDED_NATIVE: "danger",
+  LIKELY_UNDERFUNDED_ASSET: "danger",
+  LIKELY_NO_TRUSTLINE: "danger",
+  LIKELY_NO_DESTINATION: "danger",
+  TIME_BOUNDS_EXPIRED: "danger",
+  TIME_BOUNDS_NOT_YET_VALID: "warn",
+  FEE_BELOW_MINIMUM: "warn",
+  CHECK_INCOMPLETE: "warn",
+};
+
 export interface CheckFinding {
   code: CheckCode;
   severity: CheckSeverity;
@@ -134,14 +157,7 @@ function armName(switchValue: unknown): string {
 }
 
 function severityFor(code: CheckCode): CheckSeverity {
-  switch (code) {
-    case CHECK_CODES.TIME_BOUNDS_NOT_YET_VALID:
-    case CHECK_CODES.FEE_BELOW_MINIMUM:
-    case CHECK_CODES.CHECK_INCOMPLETE:
-      return "warn";
-    default:
-      return "danger";
-  }
+  return CHECK_SEVERITY[code];
 }
 
 function finding(
