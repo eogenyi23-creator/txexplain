@@ -193,7 +193,7 @@ More planned work and possible extensions are listed in [ROADMAP.md](ROADMAP.md)
 
 ## How it was built and tested
 
-- `npm test` runs 330 tests across eight test files, all offline: operation sentences for every supported operation kind, every risk flag with a trigger and a non-trigger test, every documented transaction and operation error code, contract errors decoded from diagnostic-event XDR, preview behaviour against fake RPC responses, the pre-send check against a fake RPC, CLI exit codes, and full offline replay of both evidence files.
+- `npm test` runs 330 tests across nine test files, all offline: operation sentences for every supported operation kind, every risk flag with a trigger and a non-trigger test, every documented transaction and operation error code, contract errors decoded from diagnostic-event XDR, preview behaviour against fake RPC responses, the pre-send check against a fake RPC, CLI exit codes, full offline replay of both evidence files, the browser page against jsdom, and the try-it script.
 - Golden tests compare twelve stored snapshots against freshly built fixture transactions, and fail if any fixture's XDR or explained output is not byte-for-byte reproducible across builds.
 - Evidence tests re-derive every stored transaction hash from its signed envelope, re-run `checkEnvelope` from the stored raw RPC logs, decode every stored rejection XDR, and check every number mentioned in a scenario description against the stored ledger state.
 - Browser tests load the built page in jsdom, drive it like a user, and require its explanation text to equal the recorded CLI output for the same envelopes.

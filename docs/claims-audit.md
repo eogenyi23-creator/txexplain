@@ -6,7 +6,9 @@ this commit. Test counts come from the current `npm test` run. Rows that are
 not proven by a command or test say "not yet verified".
 
 Current suite size as of this commit: **330 tests passing**
-(`npm test`, output quoted in `docs/final-audit.md`), across eight test files plus golden cases.
+(`npm test`, output quoted in `docs/final-audit.md`), across nine test files:
+`explain-envelope`, `explain-failure`, `preview-invoke`, `golden`, `cli`, `check`,
+`evidence`, `web`, and `try`.
 
 | # | Claim | Where | Evidence (as of this commit) |
 |---|-------|-------|------------------------------|
@@ -52,13 +54,13 @@ Current suite size as of this commit: **330 tests passing**
 | 40 | Golden files match computed output exactly (no stripping) | docs/testing.md | `test/golden.test.ts` compares `serialise(compute())` to file bytes; `--check` exits 0 |
 | 41 | All tests run offline | docs/testing.md | Test files inject fake RPC or a loopback server (`test/cli.test.ts` binds 127.0.0.1 only); `test/evidence.test.ts` reads stored XDR and replays offline; suite passes with no external endpoint |
 | 42 | Live testnet evidence exists: real transactions run, hashes recorded | README.md, docs/testnet-run.md | `evidence/run.json` contains 19 records; `test/evidence.test.ts` verifies stored hashes via SDK and replays explanations; full hash list in `docs/testnet-run.md` |
-| 43 | No web page exists | README.md | `git ls-files \| grep -i '\.html$'` returns nothing |
+| 43 | An offline browser page exists: `web/dist/index.html` plus one local script | README.md, docs/web.md | `git ls-files \| grep -i '\.html$'` returns `web/index.template.html`; `npm run web:build` produces `web/dist/index.html` and `web/dist/index.js`; `test/web.test.ts` loads the built page in jsdom and passes all ten assertions |
 | 44 | The contract-call demo uses a synthetic in-process invocation | README.md | `test/fixtures/fixtures.ts` `txInvokeContract` builds the invocation with the SDK locally |
 | 45 | `npm audit` reports 2 high-severity findings in a TOML parser the pinned Stellar SDK depends on, and this project never parses TOML | README.md, SECURITY.md | `npm audit` output quoted in the PR body (as of this commit); no TOML parsing in `src/`, `test/`, or `scripts/` |
 | 46 | CI runs on pushes to all branches and on pull requests | docs/testing.md | `.github/workflows/ci.yml` `on: push` (no branch filter) and `pull_request` |
 | 47 | CI fails if `git status --porcelain` is non-empty after build and checks | docs/testing.md | `.github/workflows/ci.yml` final step exits 1 on any porcelain output; CI run itself: not yet verified on a push |
-| 48 | CLI reads XDR from stdin when passed `-` | README.md, docs/cli.md | `src/cli.ts` `readXdr` handles `-`; automated stdin test: not yet verified |
-| 49 | Test counts quoted anywhere are the real current counts | README.md, docs/testing.md, CHANGELOG.md | This commit's `npm test`: 319 tests passing, quoted above and in the CHANGELOG entry; earlier entries preserve counts recorded at their own date |
+| 48 | CLI reads XDR from stdin when passed `-` | README.md, docs/cli.md | `echo "$(cat examples/payment.xdr)" \| node dist/src/cli.js tx -` exits 0 and prints the payment explanation; tested in this commit |
+| 49 | Test counts quoted anywhere are the real current counts | README.md, docs/testing.md, CHANGELOG.md | This commit's `npm test`: 330 tests passing, quoted in `docs/final-audit.md`; earlier entries preserve counts recorded at their own date |
 | 50 | The live server uses the `results[]` array shape (not `result` object) for successful simulations | docs/testnet-run.md, docs/testing.md | `evidence/simulations/5.json` and `11.json` have `results` arrays, no `result` key; asserted by `test/evidence.test.ts` fixture tests |
 | 51 | Stored transaction hashes in evidence equal the SDK-computed hash of the signed envelope | docs/testnet-run.md | `test/evidence.test.ts` "stored hashes match signed XDR" suite — all 13 records with signed envelopes pass |
 | 52 | No secret key appears in any evidence or simulation file | docs/testnet-run.md | `test/evidence.test.ts` secret-key scan suite — pattern `/S[A-Z2-7]{55}/` not found in any file |
