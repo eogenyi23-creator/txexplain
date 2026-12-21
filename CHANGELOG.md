@@ -78,7 +78,7 @@
   item are replaced by the honest limit that the page explains envelopes only.
 
 - `docs/testing.md` and `docs/claims-audit.md`: suite size updated to 330
-  tests across eight test files, the example count updated to five envelopes,
+  tests across nine test files, the example count updated to five envelopes,
   and claim rows 67–74 added for the browser page, the try-it script, the
   README example type check, the evidence-table counts, the package metadata
   and the clean-clone quick start.
