@@ -33,7 +33,7 @@ npm run verify-evidence
 | 1a | Fund A from faucet | no hash (already funded) | — | already funded | yes |
 | 1b | Fund B from faucet | no hash (already funded) | — | already funded | yes |
 | 1c | Fund I from faucet | no hash (already funded) | — | already funded | yes |
-| 1d | Fund C from faucet | 2857294b68e3860b1cfc | — | faucet HTTP 200 | yes |
+| 1d | Fund C from faucet | no hash stored (faucet tx) | — | faucet HTTP 200 | yes |
 | 1e | Fund D from faucet | no hash (already funded) | — | already funded | yes |
 | 2  | XLM payment A→B (1.5 XLM) | caa3cb640713d0abe002 | 6281186 | SUCCESS | yes |
 | 3a | Trustline B for LIVE/I | 0993b3cca7078e6be336 | 6281187 | SUCCESS | yes |
