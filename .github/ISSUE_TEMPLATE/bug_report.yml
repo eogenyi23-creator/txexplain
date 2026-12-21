@@ -1,0 +1,46 @@
+name: Bug report
+description: Something produces incorrect output or crashes
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before filing, run `npm run build && npm test` from a clean `npm ci` to confirm the issue is not already fixed on main.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What did txexplain output or do?
+      placeholder: "txexplain tx ... printed 'Pay 0 XLM' but the amount in the XDR is 10 XLM"
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-expected
+    attributes:
+      label: What you expected
+      placeholder: "It should have printed 'Pay 10 XLM'"
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Include the exact command and XDR if the bug involves a specific transaction.
+      placeholder: |
+        node dist/src/cli.js tx <base64-xdr> --network testnet
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: |
+        Node version: 22.x
+        OS: Linux
+        txexplain version / commit: main @ abc1234
+    validations:
+      required: false
