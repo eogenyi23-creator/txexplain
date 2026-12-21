@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>txexplain — explain a Stellar transaction envelope</title>
+<style>
+  :root { color-scheme: light; }
+  body {
+    font-family: ui-monospace, "DejaVu Sans Mono", "Menlo", "Consolas", monospace;
+    background: #ffffff; color: #111111;
+    margin: 0 auto; max-width: 60rem; padding: 1rem 1.25rem 3rem 1.25rem;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.4rem; margin: 0.5rem 0 0.25rem 0; }
+  p, li { font-size: 0.95rem; }
+  a { color: #0b3d91; }
+  label { display: block; font-weight: bold; margin: 1rem 0 0.25rem 0; }
+  textarea, select, button {
+    font: inherit; color: #111111; background: #ffffff;
+    border: 1px solid #454545; border-radius: 4px;
+  }
+  textarea { width: 100%; min-height: 8rem; padding: 0.5rem; }
+  select { padding: 0.25rem 0.5rem; }
+  button { padding: 0.35rem 0.9rem; margin: 0.35rem 0.35rem 0.35rem 0; cursor: pointer; }
+  button:focus-visible, textarea:focus-visible, select:focus-visible {
+    outline: 3px solid #0b3d91; outline-offset: 2px;
+  }
+  .note {
+    border: 1px solid #454545; border-radius: 4px;
+    padding: 0.5rem 0.75rem; margin: 1rem 0; background: #f2f2f2;
+  }
+  .examples { margin: 0.5rem 0; }
+  pre {
+    background: #f2f2f2; color: #111111; border: 1px solid #454545;
+    border-radius: 4px; padding: 0.75rem; overflow-x: auto; white-space: pre-wrap;
+    word-break: break-all;
+  }
+  #hash { word-break: break-all; }
+  #error { color: #8a0f1b; font-weight: bold; }
+  .severity { font-weight: bold; }
+  .severity-danger { color: #8a0f1b; }
+  .severity-warn { color: #6b4400; }
+  .severity-info { color: #1a1a1a; }
+  .status { font-size: 0.9rem; }
+  footer { margin-top: 2rem; border-top: 1px solid #454545; padding-top: 0.75rem; }
+</style>
+</head>
+<body>
+<h1>txexplain — explain a Stellar transaction envelope</h1>
+
+<div class="note">
+  <p>
+    This page explains the pasted transaction envelope only: what each operation
+    does in plain English, which risk flags apply, and the transaction hash.
+    It runs entirely in this page with no server and no network request of any
+    kind. It does <strong>not</strong> check live account balances and it does
+    <strong>not</strong> simulate contract calls: the <code>check</code> and
+    <code>preview</code> commands need the command-line tool and an RPC URL.
+    Nothing here has been audited for use with real funds.
+  </p>
+</div>
+
+<label for="xdr">Transaction envelope (base64 XDR)</label>
+<textarea id="xdr" name="xdr" spellcheck="false"
+  placeholder="Paste a base64 transaction envelope, or load one of the examples below."></textarea>
+
+<label for="network">Network passphrase</label>
+<select id="network" name="network">
+  <option value="testnet" selected>Testnet (Test SDF Network ; September 2015)</option>
+  <option value="public">Public network (Public Global Stellar Network ; September 2015)</option>
+</select>
+
+<div class="examples">
+  <button type="button" id="example-payment">Load example: payment</button>
+  <button type="button" id="example-set-options">Load example: risky account change</button>
+  <button type="button" id="example-contract-call">Load example: contract call</button>
+</div>
+
+<button type="button" id="explain">Explain</button>
+
+<p id="error" role="alert" class="status" hidden></p>
+
+<section id="output" aria-live="polite" hidden>
+  <h2>Explanation</h2>
+  <pre id="explanation"></pre>
+
+  <h2>Risk flags</h2>
+  <ul id="flags"></ul>
+
+  <h2>Transaction hash</h2>
+  <p id="hash"></p>
+
+  <button type="button" id="copy-json">Copy as JSON</button>
+  <span id="copy-status" class="status" role="status"></span>
+  <pre id="json" hidden></pre>
+</section>
+
+<footer>
+  <p>
+    Built from the same library code as the command-line tool; see the
+    repository documentation for the CLI commands (<code>tx</code>,
+    <code>result</code>, <code>check</code>, <code>preview</code>,
+    <code>hash</code>) and their limits.
+  </p>
+</footer>
+<script src="./index.js"></script>
+</body>
+</html>

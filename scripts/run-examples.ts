@@ -17,6 +17,8 @@ import { fileURLToPath } from "node:url";
 import {
   txPayment,
   txAccountMerge,
+  txSetOptionsAddSigner,
+  txInvokeContract,
   resultXdrFailed,
 } from "../test/fixtures/fixtures.js";
 
@@ -49,6 +51,20 @@ const EXAMPLES: ExampleSpec[] = [
     title: "Account merge transaction",
     describe: "An account merge — a destructive operation — on Testnet.",
     buildXdr: txAccountMerge,
+    cliArgs: (xdr) => ["tx", xdr, "--network", "testnet"],
+  },
+  {
+    file: "set-options.xdr",
+    title: "Risky account change (setOptions adding a signer)",
+    describe: "A setOptions operation that adds a signer — it changes who controls the account.",
+    buildXdr: txSetOptionsAddSigner,
+    cliArgs: (xdr) => ["tx", xdr, "--network", "testnet"],
+  },
+  {
+    file: "contract-call.xdr",
+    title: "Contract call transaction",
+    describe: "An invokeHostFunction operation calling a contract's transfer function.",
+    buildXdr: txInvokeContract,
     cliArgs: (xdr) => ["tx", xdr, "--network", "testnet"],
   },
   {

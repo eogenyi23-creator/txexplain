@@ -5,8 +5,8 @@ the file that makes the claim and the test or command that proves it, as of
 this commit. Test counts come from the current `npm test` run. Rows that are
 not proven by a command or test say "not yet verified".
 
-Current suite size as of this commit: **319 tests passing**
-(`npm test`, output quoted in the PR body), across six test files plus golden cases.
+Current suite size as of this commit: **330 tests passing**
+(`npm test`, output quoted in `docs/final-audit.md`), across eight test files plus golden cases.
 
 | # | Claim | Where | Evidence (as of this commit) |
 |---|-------|-------|------------------------------|
@@ -16,7 +16,7 @@ Current suite size as of this commit: **319 tests passing**
 | 4 | The CLI works via `npm link` as `txexplain ...` | README.md, docs/cli.md | `bin` entry in `package.json` points at `./dist/src/cli.js`; link-run itself: not yet verified |
 | 5 | `tx` explains a payment envelope and exits 0 | README.md, docs/cli.md | `test/cli.test.ts` "exits 0 and explains a payment" |
 | 6 | Recorded payment example in the README is real CLI output | README.md | README block between `EXAMPLE:PAYMENT` markers equals the payment section of `docs/examples.md`; `node dist/scripts/run-examples.js --check` exits 0 |
-| 7 | `examples/` holds three real XDR inputs (payment, account merge, failed result) | README.md, docs/testing.md | `ls examples/`; files regenerated deterministically by `scripts/run-examples.ts` |
+| 7 | `examples/` holds five real XDR inputs (payment, account merge, risky account change, contract call, failed result) | README.md, docs/testing.md, docs/web.md | `ls examples/`; files regenerated deterministically by `scripts/run-examples.ts`; `node dist/scripts/run-examples.js --check` exits 0 |
 | 8 | `npm run examples` writes true CLI output into `docs/examples.md` | README.md, docs/testing.md | `node dist/scripts/run-examples.js --check` exits 0 after running `npm run examples` |
 | 9 | CI fails if `docs/examples.md` is stale | docs/testing.md, README.md | `.github/workflows/ci.yml` step "Check recorded CLI examples are up to date"; the script's `--check` mode diffs content and exits 1 |
 | 10 | `npm run demo` runs offline and prints an explanation | README.md | `npm run demo` output captured in this commit's verification; `src/demo.ts` builds the transaction in-process |
@@ -76,3 +76,11 @@ Current suite size as of this commit: **319 tests passing**
 | 64 | `docs/walkthrough.md` command outputs are real CLI output | docs/walkthrough.md | Each command run from the built CLI on this commit; output is literal copy |
 | 65 | A record with `kind: "setup"` is a valid evidence record kind; the schema test covers all three kinds | docs/testing.md | `test/evidence.test.ts` "kind values are only scenario, funding or setup" |
 | 66 | Every number a `check-run.json` scenario description mentions (payment amounts, trustline and spendable balances, the sequence gap, the expired maxTime) matches the ledger state stored in that record's own rpcLog | docs/check-run.md | `test/evidence.test.ts` "descriptions match the stored rpcLog state" suite: per-record number checks plus a scenario-premise check (underfunded payments exceed the stored balances; chk-4 destination exists without a CHKT trustline; chk-5 destination absent) |
+| 67 | The browser page works with no server and no network request: one HTML file plus one local script, no external font, stylesheet or request | README.md, docs/web.md | `test/web.test.ts` "no external resources or requests" suite (script/src assertions, fetch and `XMLHttpRequest.send` throwing guards, sole core-js `.open()` probe asserted); syscall-level offline run recorded in `docs/final-audit.md` |
+| 68 | The browser page shows the same explanation text the CLI prints for the three example envelopes | README.md, docs/web.md | `test/web.test.ts` examples suite compares page text with the recorded CLI output in `docs/examples.md` |
+| 69 | `npm run try` runs with no arguments and no network, prints one explanation and one matching evidence-hash recomputation, and exits 0 | README.md, docs/demo-script.md | `test/try.test.ts`; run repeated under the offline guard and strace in `docs/final-audit.md` |
+| 70 | The TypeScript example in the README compiles | README.md | `npm run check:readme-examples` compiles every README ```typescript block that imports from `txexplain` with the project's strict options |
+| 71 | `web/src/generated/examples.ts` is regenerated from `examples/` and CI fails when it is stale | docs/web.md | `node dist/scripts/web-build.js --check` (CI step "Check web example data is up to date") compares the committed module byte-for-byte with what `examples/` produces |
+| 72 | `evidence/run.json` holds 19 records and `evidence/check-run.json` holds 8; the README tables list every one with ledger and hash | README.md | Record counts recounted from the JSON files in `docs/final-audit.md`; hash re-derivation for every stored hash asserted by `test/evidence.test.ts` hash suites |
+| 73 | `package.json` declares name, version, description, license, repository URL, bugs URL and keywords, and the published file list contains no secret | docs/final-audit.md | `npm pkg get name version description license repository bugs keywords`; `npm pack --dry-run` output quoted in `docs/final-audit.md` |
+| 74 | The four Quick start commands were run on a clean clone of this branch | README.md | Clean-clone run recorded step by step in `docs/final-audit.md` (audit item a) |

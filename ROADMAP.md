@@ -11,7 +11,7 @@ This lists next steps and known limits. Items are marked **planned** when they a
 - `check` does not read trustline selling liabilities, buying liabilities, open offers, or the trustline limit separately. Only the trustline balance is compared with the payment amount.
 - `check` does not cover Soroban contract invocations or fee-bump wrapper semantics.
 - The `preview` command requires a live RPC endpoint and cannot run offline.
-- No browser interface. The tool is a Node.js CLI and library only.
+- The browser page (`web/dist/index.html`) explains envelopes only: it runs no ledger-state check and no contract simulation.
 - The package is not published to npm. It must be built from source.
 
 ---
@@ -24,6 +24,5 @@ This lists next steps and known limits. Items are marked **planned** when they a
 
 ## Possible
 
-- A simple HTML/CSS page that accepts a transaction envelope and runs `explainEnvelope` in the browser via a bundled build.
 - Multi-operation simulation: take account state after each operation and feed it into the next check.
 - A `--watch` mode that reads XDR from stdin and re-explains on each new line.

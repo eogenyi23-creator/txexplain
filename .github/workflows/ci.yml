@@ -28,6 +28,21 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Check web example data is up to date
+        run: node dist/scripts/web-build.js --check
+
+      - name: Build the browser page
+        run: npm run web:build
+
+      - name: Test the browser page
+        run: npm run web:test
+
+      - name: Run the try-it script
+        run: npm run try
+
+      - name: Type-check README examples
+        run: npm run check:readme-examples
+
       - name: Test
         run: npm test
 
