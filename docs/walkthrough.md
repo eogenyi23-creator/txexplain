@@ -7,7 +7,15 @@ compiled output of `npm run build`. No network call is made.
 
 ```
 npm ci
+```
+
+`npm ci` runs `prepare`, which compiles the TypeScript source into `dist/` and
+bundles the browser page into `web/dist/`. No separate build step is needed.
+If you want to rebuild manually (for example after editing source):
+
+```
 npm run build
+npm run web:build
 ```
 
 ## 2. Explain a payment envelope
