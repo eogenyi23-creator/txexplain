@@ -384,6 +384,14 @@ interface CheckRunRecord {
   networkPassphrase: string;
   signedEnvelopeXdr: string;
   txHash: string | null;
+  ledger?: number | null;
+  networkResponse: {
+    status: string;
+    resultXdr?: string | null;
+    errorResultXdr?: string | null;
+    /** Decoded TransactionResult code, present iff status is REJECTED_AT_SUBMISSION. */
+    errorResultCode?: string | null;
+  };
   checkOutput: { findings: CheckFinding[] };
   rpcLog: CheckRunRpcEntry[];
   prediction: "right" | "wrong" | "partial";
@@ -474,5 +482,51 @@ describe("evidence/check-run.json — offline checkEnvelope replay from rpcLog",
       );
     }
   });
+});
+
+describe("evidence/check-run.json — submission rejections", () => {
+  const rejected = checkRunRecords.filter(
+    (rec) => rec.networkResponse?.status === "REJECTED_AT_SUBMISSION"
+  );
+
+  it("records rejected at submission exist (chk-1 txBadSeq, chk-6 txTooLate)", () => {
+    assert.ok(rejected.length > 0, "expected at least one REJECTED_AT_SUBMISSION record");
+    const byId = new Map(rejected.map((rec) => [rec.id, rec]));
+    assert.equal(byId.get("chk-1")?.networkResponse.errorResultCode, "txBadSeq");
+    assert.equal(byId.get("chk-6")?.networkResponse.errorResultCode, "txTooLate");
+  });
+
+  it("a stored errorResultXdr with no ledger result means the tx never reached a ledger", () => {
+    // Records whose failure was confirmed on-ledger (chk-2 … chk-5) also store
+    // an errorResultXdr; only submission rejections have neither a ledger nor
+    // a getTransaction result.
+    for (const rec of rejected) {
+      assert.ok(rec.networkResponse.errorResultXdr, `record ${rec.id} has no errorResultXdr`);
+      assert.equal(rec.ledger ?? null, null, `record ${rec.id} unexpectedly reached a ledger`);
+      assert.equal(
+        rec.networkResponse.resultXdr ?? null,
+        null,
+        `record ${rec.id} unexpectedly has a resultXdr`
+      );
+    }
+  });
+
+  for (const rec of rejected) {
+    it(`record ${rec.id}: decodeResultXdr(errorResultXdr) code === stored errorResultCode`, () => {
+      const decoded = decodeResultXdr(rec.networkResponse.errorResultXdr!);
+      assert.equal(
+        decoded.transactionCode.code,
+        rec.networkResponse.errorResultCode,
+        `record ${rec.id}: decoded "${decoded.transactionCode.code}" ≠ stored "${rec.networkResponse.errorResultCode}"`
+      );
+    });
+
+    it(`record ${rec.id}: predictionReason names the decoded result code`, () => {
+      assert.ok(
+        rec.predictionReason.includes(`(${rec.networkResponse.errorResultCode})`),
+        `record ${rec.id}: predictionReason does not name ${rec.networkResponse.errorResultCode}: ${rec.predictionReason}`
+      );
+    });
+  }
 });
 

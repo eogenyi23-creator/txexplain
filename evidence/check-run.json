@@ -74,9 +74,10 @@
       }
     ],
     "networkResponse": {
-      "status": "TIMEOUT",
+      "status": "REJECTED_AT_SUBMISSION",
       "resultXdr": null,
       "errorResultXdr": "AAAAAAAAAGT////7AAAAAA==",
+      "errorResultCode": "txBadSeq",
       "diagnosticEventsXdr": null,
       "getTransactionRaw": {
         "latestLedger": 6360045,
@@ -93,7 +94,7 @@
       }
     },
     "prediction": "right",
-    "predictionReason": "check fired LIKELY_BAD_SEQUENCE and network confirmed the failure"
+    "predictionReason": "check fired LIKELY_BAD_SEQUENCE and network rejected the transaction at submission (txBadSeq)"
   },
   {
     "id": "chk-2",
@@ -653,9 +654,10 @@
       }
     ],
     "networkResponse": {
-      "status": "TIMEOUT",
+      "status": "REJECTED_AT_SUBMISSION",
       "resultXdr": null,
       "errorResultXdr": "AAAAAAAAAGT////9AAAAAA==",
+      "errorResultCode": "txTooLate",
       "diagnosticEventsXdr": null,
       "getTransactionRaw": {
         "latestLedger": 6360067,
@@ -672,7 +674,7 @@
       }
     },
     "prediction": "right",
-    "predictionReason": "check fired TIME_BOUNDS_EXPIRED and network confirmed the failure"
+    "predictionReason": "check fired TIME_BOUNDS_EXPIRED and network rejected the transaction at submission (txTooLate)"
   },
   {
     "id": "chk-7",

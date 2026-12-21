@@ -5,7 +5,7 @@ the file that makes the claim and the test or command that proves it, as of
 this commit. Test counts come from the current `npm test` run. Rows that are
 not proven by a command or test say "not yet verified".
 
-Current suite size as of this commit: **304 tests passing**
+Current suite size as of this commit: **310 tests passing**
 (`npm test`, output quoted in the PR body), across six test files plus golden cases.
 
 | # | Claim | Where | Evidence (as of this commit) |
@@ -58,7 +58,7 @@ Current suite size as of this commit: **304 tests passing**
 | 46 | CI runs on pushes to all branches and on pull requests | docs/testing.md | `.github/workflows/ci.yml` `on: push` (no branch filter) and `pull_request` |
 | 47 | CI fails if `git status --porcelain` is non-empty after build and checks | docs/testing.md | `.github/workflows/ci.yml` final step exits 1 on any porcelain output; CI run itself: not yet verified on a push |
 | 48 | CLI reads XDR from stdin when passed `-` | README.md, docs/cli.md | `src/cli.ts` `readXdr` handles `-`; automated stdin test: not yet verified |
-| 49 | Test counts quoted anywhere are the real current counts | README.md, docs/testing.md, CHANGELOG.md | This commit's `npm test`: 304 tests passing, quoted above and in the CHANGELOG entry; earlier entries preserve counts recorded at their own date |
+| 49 | Test counts quoted anywhere are the real current counts | README.md, docs/testing.md, CHANGELOG.md | This commit's `npm test`: 310 tests passing, quoted above and in the CHANGELOG entry; earlier entries preserve counts recorded at their own date |
 | 50 | The live server uses the `results[]` array shape (not `result` object) for successful simulations | docs/testnet-run.md, docs/testing.md | `evidence/simulations/5.json` and `11.json` have `results` arrays, no `result` key; asserted by `test/evidence.test.ts` fixture tests |
 | 51 | Stored transaction hashes in evidence equal the SDK-computed hash of the signed envelope | docs/testnet-run.md | `test/evidence.test.ts` "stored hashes match signed XDR" suite — all 13 records with signed envelopes pass |
 | 52 | No secret key appears in any evidence or simulation file | docs/testnet-run.md | `test/evidence.test.ts` secret-key scan suite — pattern `/S[A-Z2-7]{55}/` not found in any file |

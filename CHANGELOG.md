@@ -1,5 +1,41 @@
 # Changelog
 
+## 2026-12-21 — record submission rejections as REJECTED_AT_SUBMISSION
+
+### Fixed
+
+- `scripts/live/run-check.ts`: when `sendTransaction` returns `ERROR` with an
+  `errorResultXdr` (the network refuses the transaction outright), the record
+  was labelled `TIMEOUT` after polling `getTransaction` to the deadline, and
+  the note said the network "confirmed the failure". Those transactions never
+  reach a ledger. The script now decodes the stored `errorResultXdr` with
+  `decodeResultXdr`, records the network status `REJECTED_AT_SUBMISSION` plus
+  the decoded result code in a new `networkResponse.errorResultCode` field,
+  skips the pointless `getTransaction` polling, and words the prediction reason
+  as "network rejected the transaction at submission (<code>)".
+
+- `evidence/check-run.json`: chk-1 and chk-6 updated in place from their stored
+  `errorResultXdr` (no new network run): chk-1 decodes to `txBadSeq`, chk-6 to
+  `txTooLate`; both now carry `REJECTED_AT_SUBMISSION`, the decoded
+  `errorResultCode`, and the corrected prediction reason. No other record, hash,
+  ledger, finding or rpcLog entry was touched.
+
+- `docs/check-run.md`: chk-1 and chk-6 rows and scenario sections now show
+  `REJECTED_AT_SUBMISSION (txBadSeq)` / `REJECTED_AT_SUBMISSION (txTooLate)`
+  instead of `TIMEOUT`, with notes saying the network rejected the transaction
+  at submission. The generator in `run-check.ts` produces exactly this wording,
+  and a header line explains what `REJECTED_AT_SUBMISSION` means.
+
+### Added
+
+- `test/evidence.test.ts`: offline replay now also verifies the submission
+  rejections — every `REJECTED_AT_SUBMISSION` record must store an
+  `errorResultXdr` with no ledger and no `resultXdr`, `decodeResultXdr` on that
+  XDR must yield the stored `errorResultCode` (txBadSeq for chk-1, txTooLate
+  for chk-6), and the prediction reason must name the decoded code. Test count:
+  304 → 310; counts in `docs/claims-audit.md`, `docs/walkthrough.md` and
+  `docs/testing.md` updated to match.
+
 ## 2026-12-21 — finish check and polish
 
 ### Fixed

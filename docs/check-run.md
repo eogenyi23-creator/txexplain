@@ -7,14 +7,17 @@
 Each row shows whether `checkEnvelope` fired the expected finding before submission,
 what the network returned, and whether the prediction was right.
 
+A submission the network refuses outright is recorded as
+`REJECTED_AT_SUBMISSION` with the decoded result code; it never reached a ledger.
+
 | ID | Expected finding | Check fired | Network outcome | Prediction | Notes |
 |----|-----------------|-------------|----------------|------------|-------|
-| chk-1 | `LIKELY_BAD_SEQUENCE` | yes ✓ | TIMEOUT | right ✓ | check fired LIKELY_BAD_SEQUENCE and network confirmed the failure |
+| chk-1 | `LIKELY_BAD_SEQUENCE` | yes ✓ | REJECTED_AT_SUBMISSION (txBadSeq) | right ✓ | check fired LIKELY_BAD_SEQUENCE and network rejected the transaction at submission (txBadSeq) |
 | chk-2 | `LIKELY_UNDERFUNDED_NATIVE` | yes ✓ | FAILED | right ✓ | check fired LIKELY_UNDERFUNDED_NATIVE and network confirmed the failure |
 | chk-3 | `LIKELY_UNDERFUNDED_ASSET` | yes ✓ | FAILED | right ✓ | check fired LIKELY_UNDERFUNDED_ASSET and network confirmed the failure |
 | chk-4 | `LIKELY_NO_TRUSTLINE` | yes ✓ | FAILED | right ✓ | check fired LIKELY_NO_TRUSTLINE and network confirmed the failure |
 | chk-5 | `LIKELY_NO_DESTINATION` | yes ✓ | FAILED | right ✓ | check fired LIKELY_NO_DESTINATION and network confirmed the failure |
-| chk-6 | `TIME_BOUNDS_EXPIRED` | yes ✓ | TIMEOUT | right ✓ | check fired TIME_BOUNDS_EXPIRED and network confirmed the failure |
+| chk-6 | `TIME_BOUNDS_EXPIRED` | yes ✓ | REJECTED_AT_SUBMISSION (txTooLate) | right ✓ | check fired TIME_BOUNDS_EXPIRED and network rejected the transaction at submission (txTooLate) |
 | chk-7 | `NONE` | yes ✓ | SUCCESS | right ✓ | check produced no findings; network accepted the transaction |
 | chk-8 | `NONE` | yes ✓ | SUCCESS | right ✓ | check produced no findings; network accepted the transaction |
 
@@ -24,9 +27,9 @@ what the network returned, and whether the prediction was right.
 
 - **Expected finding:** `LIKELY_BAD_SEQUENCE`
 - **Check output:** 1 finding(s): `LIKELY_BAD_SEQUENCE` (danger)
-- **Network status:** TIMEOUT
+- **Network status:** REJECTED_AT_SUBMISSION (txBadSeq)
 - **Hash:** `5fba18497ebe9110057bf1e2f7804f9bbb15f5523b77bc3d304b31b76d350531`
-- **Prediction:** right — check fired LIKELY_BAD_SEQUENCE and network confirmed the failure
+- **Prediction:** right — check fired LIKELY_BAD_SEQUENCE and network rejected the transaction at submission (txBadSeq)
 
 ### chk-2: Native payment exceeds spendable balance
 
@@ -68,9 +71,9 @@ what the network returned, and whether the prediction was right.
 
 - **Expected finding:** `TIME_BOUNDS_EXPIRED`
 - **Check output:** 1 finding(s): `TIME_BOUNDS_EXPIRED` (danger)
-- **Network status:** TIMEOUT
+- **Network status:** REJECTED_AT_SUBMISSION (txTooLate)
 - **Hash:** `e17ee1ace1e903ca116833b898627cd4c21e5bef661a58155e6e7fe026eb82da`
-- **Prediction:** right — check fired TIME_BOUNDS_EXPIRED and network confirmed the failure
+- **Prediction:** right — check fired TIME_BOUNDS_EXPIRED and network rejected the transaction at submission (txTooLate)
 
 ### chk-7: Clean XLM payment that should succeed with no findings
 
