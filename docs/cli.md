@@ -16,17 +16,21 @@ repository root, the same commands work as `txexplain <command> [args]`.
 
 - `preview` simulates a contract invocation through an RPC endpoint and reports
   footprint, authorisation, events, and fees.
+- `check` reads the account state behind an envelope through an RPC endpoint
+  and reports what is likely to go wrong before signing. Findings are worded
+  "likely", never "will fail"; the codes, triggers, and blind spots are
+  documented in [checks.md](checks.md). With `--json` it prints
+  `{ "findings": [{ "code", "severity", "sentence", "detail" }] }`.
 - `hash` looks up a transaction by hash on an RPC endpoint and explains the
   result.
 - `result` explains a `TransactionResult` XDR directly, with no network call.
-
-Pass `-` as the XDR argument to read from stdin.
 
 ## Exit codes
 
 | Code | Meaning |
 |------|---------|
-| 0 | Success: the input was explained. |
+| 0 | Success: the input was explained, or `check` ran with no findings. |
+| 1 | `check` ran and produced findings (all worded "likely"). |
 | 2 | Bad input: missing arguments, or XDR that cannot be decoded. |
 | 3 | Network error: the RPC endpoint could not be reached or returned an HTTP or JSON-RPC error. |
 | 4 | Not final yet: `getTransaction` returned `PENDING` or `NOT_FOUND`. The transaction has neither succeeded nor failed, so nothing is explained. |
@@ -54,6 +58,8 @@ field, so scripts can branch on `state` without inspecting exit codes alone.
   is reported as-is, without guessing a meaning.
 - Fee-bump results may carry an `innerResult` object explaining the inner
   transaction, prefixed with "Inner transaction:" in its sentence.
+- `check --json` prints `{ "findings": [...] }`; an empty findings list means
+  nothing likely to go wrong was detected, not a guarantee of success.
 
 ## Recorded examples
 

@@ -30,6 +30,8 @@ import type {
   NotFinalResult,
   CheckResult,
 } from "./types.js";
+import type { CheckResult } from "./check.js";
+
 
 const isTTY = process.stdout.isTTY;
 
@@ -414,7 +416,6 @@ async function main(): Promise<void> {
 
     let result: FailureResult;
     try {
-      const { decodeResultXdr } = await import("./explain-failure.js");
       result = decodeResultXdr(xdrStr);
     } catch (err) {
       console.error(`Error: ${err instanceof Error ? err.message : String(err)}`);

@@ -104,7 +104,8 @@ txexplain hash <txhash> --rpc <url> [--json] --rpc <url> [--json]
 
 Pass `-` as the XDR argument to read from stdin.
 
-**Exit codes:** 0 success, 2 bad input, 3 network error, 4 not final yet
+**Exit codes:** 0 success (also `check` with no findings), 1 `check` produced
+findings, 2 bad input, 3 network error, 4 not final yet
 (`PENDING` or `NOT_FOUND`).
 
 **`--json`** prints machine-readable JSON. Explained results carry

@@ -1,6 +1,7 @@
 [
   {
     "id": "1a",
+    "kind": "funding",
     "description": "Fund fresh account A from the public faucet",
     "networkPassphrase": "Test SDF Network ; September 2015",
     "utcTime": "2026-12-16T13:59:25.182Z",
@@ -19,6 +20,7 @@
   },
   {
     "id": "1b",
+    "kind": "funding",
     "description": "Fund fresh account B from the public faucet",
     "networkPassphrase": "Test SDF Network ; September 2015",
     "utcTime": "2026-12-16T13:59:25.275Z",
@@ -37,6 +39,7 @@
   },
   {
     "id": "1c",
+    "kind": "funding",
     "description": "Fund fresh issuer account I from the public faucet",
     "networkPassphrase": "Test SDF Network ; September 2015",
     "utcTime": "2026-12-16T13:59:25.376Z",
@@ -55,6 +58,7 @@
   },
   {
     "id": "1d",
+    "kind": "funding",
     "description": "Fund fresh throwaway account C from the public faucet",
     "networkPassphrase": "Test SDF Network ; September 2015",
     "utcTime": "2026-12-16T13:59:30.425Z",
@@ -73,6 +77,7 @@
   },
   {
     "id": "1e",
+    "kind": "funding",
     "description": "Fund fresh account D (no trustlines) from the public faucet",
     "networkPassphrase": "Test SDF Network ; September 2015",
     "utcTime": "2026-12-16T13:59:30.566Z",
@@ -91,6 +96,7 @@
   },
   {
     "id": "2",
+    "kind": "scenario",
     "description": "Payment of 1.5 XLM from A to B",
     "networkPassphrase": "Test SDF Network ; September 2015",
     "utcTime": "2026-12-16T13:59:45.629Z",
@@ -150,6 +156,7 @@
   },
   {
     "id": "3a",
+    "kind": "scenario",
     "description": "Create trustline on B for the LIVE asset issued by I",
     "networkPassphrase": "Test SDF Network ; September 2015",
     "utcTime": "2026-12-16T13:59:50.106Z",
@@ -208,6 +215,7 @@
   },
   {
     "id": "3b",
+    "kind": "scenario",
     "description": "Issuer I pays 25 LIVE to B (B holds the trustline)",
     "networkPassphrase": "Test SDF Network ; September 2015",
     "utcTime": "2026-12-16T13:59:54.589Z",
@@ -267,6 +275,7 @@
   },
   {
     "id": "3c",
+    "kind": "scenario",
     "description": "B pays 10 LIVE back to the issuer I",
     "networkPassphrase": "Test SDF Network ; September 2015",
     "utcTime": "2026-12-16T14:00:01.165Z",
@@ -326,6 +335,7 @@
   },
   {
     "id": "4a",
+    "kind": "scenario",
     "description": "setOptions on C adding a signer (SET_SIGNER_OR_THRESHOLD flag expected in the prediction)",
     "networkPassphrase": "Test SDF Network ; September 2015",
     "utcTime": "2026-12-16T14:00:05.649Z",
@@ -392,6 +402,7 @@
   },
   {
     "id": "4b",
+    "kind": "scenario",
     "description": "setOptions on C removing that signer again so the account has no subentries left",
     "networkPassphrase": "Test SDF Network ; September 2015",
     "utcTime": "2026-12-16T14:00:10.132Z",
@@ -458,6 +469,7 @@
   },
   {
     "id": "4c",
+    "kind": "scenario",
     "description": "Account merge of C into A (ACCOUNT_MERGE flag expected in the prediction)",
     "networkPassphrase": "Test SDF Network ; September 2015",
     "utcTime": "2026-12-16T14:00:14.612Z",
@@ -521,6 +533,7 @@
   },
   {
     "id": "5",
+    "kind": "scenario",
     "description": "Contract call: native XLM asset contract transfer from A to B (preview recorded before submission)",
     "networkPassphrase": "Test SDF Network ; September 2015",
     "utcTime": "2026-12-16T14:00:21.422Z",
@@ -691,6 +704,7 @@
   },
   {
     "id": "6",
+    "kind": "scenario",
     "description": "Payment submitted with a deliberately wrong sequence number (expected txBadSeq at submission)",
     "networkPassphrase": "Test SDF Network ; September 2015",
     "utcTime": "2026-12-16T14:00:21.614Z",
@@ -744,6 +758,7 @@
   },
   {
     "id": "7",
+    "kind": "scenario",
     "description": "Payment far larger than A's balance (expected on-ledger paymentUnderfunded)",
     "networkPassphrase": "Test SDF Network ; September 2015",
     "utcTime": "2026-12-16T14:00:26.110Z",
@@ -803,6 +818,7 @@
   },
   {
     "id": "8",
+    "kind": "scenario",
     "description": "Issuer I pays LIVE to D, which has no trustline for it (expected on-ledger paymentNoTrust)",
     "networkPassphrase": "Test SDF Network ; September 2015",
     "utcTime": "2026-12-16T14:00:30.605Z",
@@ -862,6 +878,7 @@
   },
   {
     "id": "9",
+    "kind": "scenario",
     "description": "Payment whose maxTime is already in the past (expected txTooLate at submission)",
     "networkPassphrase": "Test SDF Network ; September 2015",
     "utcTime": "2026-12-16T14:00:30.801Z",
@@ -915,6 +932,7 @@
   },
   {
     "id": "10",
+    "kind": "scenario",
     "description": "Contract simulation failure: XLM asset contract transfer for more than A holds",
     "networkPassphrase": "Test SDF Network ; September 2015",
     "utcTime": "2026-12-16T14:00:31.015Z",
@@ -974,6 +992,7 @@
   },
   {
     "id": "11",
+    "kind": "scenario",
     "description": "On-ledger contract failure: XLM asset contract transfer of 0.5 XLM simulated while A has ample balance, then A drained to ~1.5 XLM so the SAC rejects the transfer on-ledger (would leave A below minimum reserve)",
     "networkPassphrase": "Test SDF Network ; September 2015",
     "utcTime": "2026-12-16T14:00:50.518Z",

@@ -18,6 +18,8 @@ npm test
 | `test/preview-invoke.test.ts` | Fake RPC responses: success with no auth, success with auth entries, success with sub-invocations, simulator error (single- and multi-line), network error, bad XDR input, both simulation response shapes (`results[]` array and single `result` object) |
 | `test/golden.test.ts` | Twelve golden cases compared against stored JSON snapshots, plus determinism tests that fail if any fixture or result-XDR builder produces different output/XDR on two consecutive builds |
 | `test/cli.test.ts` | The built CLI run as a child process: exit codes (0, 2, 3, 4), time-bound text ("no start limit"/"no expiry"), severity labels ([INFO]/[WARN]/[DANGER]), `--json` null time bounds and `state: not_final`; uses only a loopback HTTP server started inside the test |
+| `test/check.test.ts` | The pre-send check (`checkEnvelope`) against a fake RPC built in the test: one trigger and one non-trigger test per finding code, issuer special cases (source issuer skips asset-balance checks, destination issuer skips trustline checks), multi-operation warning, fee-bump wrapper handling, lookup failures producing `CHECK_INCOMPLETE`, the overridable base fee, account-entry selling-liability reading, and replay of four stored real evidence envelopes (scenarios 2, 6, 8, 9) |
+
 | `test/evidence.test.ts` | Evidence replay: loads every record in `evidence/run.json`, replays `explainEnvelope` and `decodeResultXdr` on the stored XDR, asserts outputs match stored before/after explanations, verifies stored hashes via the SDK, scans evidence and simulation files for secret-key patterns; also runs `previewInvoke` against the three real testnet simulation fixtures (`real-testnet-*.json`). |
 
 ## Fixtures
@@ -44,7 +46,40 @@ npm run update-golden
 
 The CI workflow runs `node dist/scripts/update-golden.js --check` and fails if the files are stale.
 
+## Evidence records
+
+`evidence/run.json` holds an append-only list of records. Each record carries a
+`kind` field with exactly one of these values:
+
+| Value | Meaning |
+|-------|---------|
+| `scenario` | A numbered tool scenario: an envelope was built, explained before submission, submitted, and the outcome recorded |
+| `funding` | A faucet funding step for an account used by the scenarios (`1a`–`1e`); no envelope of ours is involved |
+| `setup` | A transaction submitted by the live script purely to arrange account state (for example a drain payment), not one of the numbered scenarios |
+
+`matches_reality` on a record asserts, and only asserts, the following:
+
+- `"yes"`: the record's expectation matched what was recorded. For a
+  `scenario` record this means the stored before-explanation describes the
+  stored envelope exactly (replayed offline by `test/evidence.test.ts`), the
+  stored after-explanation was produced from the stored result XDR of the
+  recorded network response, and the network outcome matched the expectation
+  the live script declared for that scenario (success, a specific rejection
+  code, an on-ledger failure with a specific operation result, or a simulation
+  error). It does **not** mean the tool predicted the failure before sending,
+  and it does not assert anything about transactions other than the one stored.
+- `"partly"`: the outcome differed from the declared expectation in a recorded
+  way; the record is kept as-is and the reason says how it differed.
+- `"no"`: the outcome could not be confirmed (for example the submission
+  returned no hash).
+
+A record that stores a `txHash` must also store the `signedEnvelopeXdr` it was
+computed from, unless it is explicitly marked `unverifiable_offline: true` with
+a reason; `test/evidence.test.ts` fails otherwise, and it re-derives every
+stored hash with the SDK.
+
 ## Evidence tests
+
 
 `test/evidence.test.ts` runs entirely offline from the stored `evidence/run.json` and the three real simulation fixtures. It:
 
