@@ -62,6 +62,66 @@ Risk flags:
   [DANGER] [ACCOUNT_MERGE] Account merge moves all funds to the destination and permanently closes this account.
 ```
 
+## Risky account change (setOptions adding a signer)
+
+A setOptions operation that adds a signer — it changes who controls the account.
+
+Input file: `examples/set-options.xdr`
+
+Command:
+
+```
+node dist/src/cli.js tx "$(cat examples/set-options.xdr)" --network testnet
+```
+
+Output:
+
+```
+Transaction
+  Network    : Test SDF Network ; September 2015
+  Source     : GDUC…VOI5
+  Fee        : 100 stroops
+  Memo       : none
+  Valid from : no start limit
+  Valid to   : 2033-05-18T03:33:20.000Z
+
+Operations (1):
+  1. Set options: set master weight to 1; set low threshold to 1; set medium threshold to 2; set high threshold to 3; add/update signer GACK…V6GG with weight 2.
+
+Risk flags:
+  [DANGER] [SET_SIGNER_OR_THRESHOLD] This operation changes signers, master weight, or signing thresholds — it alters who controls the account.
+```
+
+## Contract call transaction
+
+An invokeHostFunction operation calling a contract's transfer function.
+
+Input file: `examples/contract-call.xdr`
+
+Command:
+
+```
+node dist/src/cli.js tx "$(cat examples/contract-call.xdr)" --network testnet
+```
+
+Output:
+
+```
+Transaction
+  Network    : Test SDF Network ; September 2015
+  Source     : GDUC…VOI5
+  Fee        : 100 stroops
+  Memo       : none
+  Valid from : no start limit
+  Valid to   : 2033-05-18T03:33:20.000Z
+
+Operations (1):
+  1. Call function "transfer" on contract CCV2…XMCW.
+
+Risk flags:
+  [INFO] [CONTRACT_CALL] This operation invokes a smart contract. Verify the contract address and function before signing.
+```
+
 ## Failed transaction result
 
 A transaction result XDR for a failed payment (paymentUnderfunded).
