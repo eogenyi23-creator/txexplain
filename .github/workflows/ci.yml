@@ -62,3 +62,31 @@ jobs:
             git status --porcelain
             exit 1
           fi
+
+  clean-clone:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Clone the current commit into a fresh directory
+        run: |
+          git clone "file://$(pwd)" ../clean-clone-test
+          cd ../clean-clone-test
+          git checkout "$GITHUB_SHA"
+
+      - name: Install dependencies (no prior build)
+        run: npm ci
+        working-directory: ../clean-clone-test
+
+      - name: npm run try
+        run: npm run try
+        working-directory: ../clean-clone-test
+
+      - name: npm test
+        run: npm test
+        working-directory: ../clean-clone-test

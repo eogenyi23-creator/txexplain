@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-12-22 — fresh-clone setup
+
+### Changed
+
+- `package.json`: `prepare` script added (`tsc && node dist/scripts/web-build.js`).
+  `npm ci` now leaves the project fully built and ready to run with no extra
+  steps. `pretest` added with the same command so `npm test` builds what it
+  needs even when `prepare` was skipped (e.g. `npm ci --ignore-scripts`).
+  `preweb:test` added so `npm run web:test` also works standalone. `try` changed
+  from `node dist/scripts/try-it.js` to `tsc && node dist/scripts/try-it.js`
+  so it builds first even when scripts were skipped during install.
+
+- `.github/workflows/ci.yml`: `clean-clone` job added. It clones the current
+  commit into a fresh directory, runs `npm ci` (no prior build), then
+  `npm run try` and `npm test`.
+
+- `CONTRIBUTING.md`: setup section updated — `npm run build` is no longer
+  needed as a separate step.
+
+- `docs/walkthrough.md`: step 1 updated — `npm run build` is no longer
+  required after `npm ci`.
+
 ## 2026-12-21 — browser page, one-command try-it, rewritten README
 
 ### Added

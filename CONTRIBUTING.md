@@ -4,9 +4,12 @@
 
 ```
 npm ci
-npm run build
 npm test
 ```
+
+`npm ci` runs `prepare`, which compiles TypeScript and builds the browser page.
+`npm test` runs `pretest` first, which rebuilds both so the suite always starts
+from a consistent state. You do not need a separate `npm run build` step.
 
 ## Rules
 

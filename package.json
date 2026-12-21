@@ -37,17 +37,20 @@
     "LICENSE"
   ],
   "scripts": {
+    "prepare": "tsc && node dist/scripts/web-build.js",
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "lint": "tsc --noEmit",
+    "pretest": "tsc && node dist/scripts/web-build.js",
     "test": "node --test dist/test/explain-envelope.test.js dist/test/explain-failure.test.js dist/test/preview-invoke.test.js dist/test/golden.test.js dist/test/cli.test.js dist/test/check.test.js dist/test/evidence.test.js dist/test/web.test.js dist/test/try.test.js",
     "demo": "node dist/src/demo.js",
     "docs:errors": "node dist/scripts/gen-error-docs.js",
     "update-golden": "node dist/scripts/update-golden.js",
     "examples": "node dist/scripts/run-examples.js",
     "web:build": "node dist/scripts/web-build.js",
+    "preweb:test": "tsc && node dist/scripts/web-build.js",
     "web:test": "node --test dist/test/web.test.js",
-    "try": "node dist/scripts/try-it.js",
+    "try": "tsc && node dist/scripts/try-it.js",
     "check:readme-examples": "node dist/scripts/check-readme-examples.js",
     "live": "node dist/scripts/live/run-live.js",
     "live:check": "node dist/scripts/live/run-check.js",
@@ -68,5 +71,8 @@
     "esbuild": "0.28.2",
     "jsdom": "30.0.0",
     "typescript": "^5.9.3"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
   }
 }
